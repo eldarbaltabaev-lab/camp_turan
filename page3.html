@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для WFM</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="winter.css" />
+  <link rel="stylesheet" href="japan.css" />
+  <link rel="stylesheet" href="roster.css" />
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    (function() {
+      var theme = localStorage.getItem('site-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
+      document.documentElement.classList.add('no-transition');
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          document.documentElement.classList.remove('no-transition');
+        }, 100);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <div class="btw">
+      <nav class="nvg">
+        <a href="index.html">Главная</a>
+        <a href="page2.html">Настройки</a>
+        <a href="page3.html">Для WFM</a>
+        <span class="theme-switch">
+          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему">☀️</button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Для WFM</h1>
+    <p class="muted">
+      Имена из заявок превращаются в готовые строки для WFM: правильное имя, единица, кост-код.
+      Загрузите список активных сотрудников и справочник правильных имён, дальше копируйте блоки по компаниям.
+    </p>
+
+    <div id="rsApp"></div>
+
+    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · данные хранятся в вашем браузере</footer>
+  </main>
+
+  <input type="file" id="rsFile" accept=".xlsx,.xls,.csv" hidden />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="roster-core.js"></script>
+  <script src="roster.js"></script>
+  <script src="winter.js"></script>
+  <script src="japan.js"></script>
+</body>
+</html>

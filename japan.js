@@ -170,7 +170,7 @@
     const s = document.createElement('small'); s.className = 'jp-k'; s.textContent = k; s.setAttribute('aria-hidden', 'true');
     el.appendChild(s);
   }
-  const NAV = { 'index.html': 'ホーム', 'page2.html': '設定' };
+  const NAV = { 'index.html': 'ホーム', 'page2.html': '設定', 'page3.html': '食事' };
   document.querySelectorAll('.nvg a[href]').forEach((a) => { const k = NAV[(a.getAttribute('href').split('/').pop() || '').toLowerCase()]; if (k) tag(a, k); });
   tag($('#helpBtn'), '案内'); tag($('#whatsNewBtn'), '新着');
   tag($('#printDay'), '昼'); tag($('#printNight'), '夜'); tag($('#exportBtn'), '出力');

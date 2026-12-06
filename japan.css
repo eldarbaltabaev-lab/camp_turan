@@ -188,3 +188,9 @@ html:not(.jp-off) .pd-card.pd-warn::after {
   box-shadow: 0 2px 8px rgba(214, 47, 37, .4), inset 0 0 0 2px rgba(255, 255, 255, .25);
 }
 html:not(.jp-off) .pd-card.pd-warn .pd-head { padding-right: 62px; }
+
+/* ---------- Узкие экраны: шапка переносится на вторую строку, а не уезжает за край ---------- */
+@media (max-width: 640px) {
+  .nvg { flex-wrap: wrap; row-gap: 6px; }
+  .nvg .jp-k { display: none; }
+}

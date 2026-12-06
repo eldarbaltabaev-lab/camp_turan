@@ -34,6 +34,7 @@
       <nav class="nvg">
         <a href="index.html">Главная</a>
         <a href="page2.html">Настройки</a>
+        <a href="page3.html">Для WFM</a>
         <button id="helpBtn" class="whats-new-btn" title="Справка (H)">❓ Справка</button>
         <button id="whatsNewBtn" class="whats-new-btn" title="Что нового (N)">❄️ Что нового</button>
           <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему">☀️</button>
@@ -74,7 +75,7 @@
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v2.4 «Сакура в снегу» · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · файлы обрабатываются в вашем браузере</footer>
 
   </main>
   <script src="settings.js"></script>
@@ -90,6 +91,7 @@
       });
     </script>
   <script type="module" src="script.js"></script>
+<script type="module" src="roster-sync.js"></script>
   <script src="winter.js"></script>
   <script src="japan.js"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
@@ -99,11 +101,43 @@
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v2.4 · Сакура в снегу</span>
+        <span class="wn-version-tag">v3.0 · Для WFM</span>
         <span class="wn-pill">новое</span>
-        <span class="wn-version-date">11 ноября 2026</span>
+        <span class="wn-version-date">7 декабря 2026</span>
       </div>
       <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic">🏷️</i><div><b>Вкладка «Для WFM»</b><span class="d">Вкладка «Имена» теперь называется так. Внутри три раздела: Список (проверка имён), Справочник и Блоки (копирование для WFM).</span></div></li>
+        <li style="--i:1"><i class="wn-ic">🏢</i><div><b>Компания берётся из заявки</b><span class="d">Читается колонка «Компания / Company» в самом файле, у людей с табельным это KAZ MINERALS AKTOGAY. Если в файле компании нет, сайт определяет её по названию файла, а при ошибке её можно выбрать вручную.</span></div></li>
+        <li style="--i:2"><i class="wn-ic">🔢</i><div><b>Кост-код по табельному</b><span class="d">У кого есть табельный номер, кост-код ищется по нему: так меньше путаницы. Остальные ищутся по «Имя Фамилия + Компания».</span></div></li>
+        <li style="--i:3"><i class="wn-ic">👥</i><div><b>Тёзки</b><span class="d">Люди с одинаковым правильным именем из разных компаний добавляются отдельно. Их различают написания из заявок и компания.</span></div></li>
+        <li style="--i:4"><i class="wn-ic">📋</i><div><b>«Уже копировали»</b><span class="d">После копирования блок отмечается и уходит вниз списка. Кнопка остаётся рабочей, можно скопировать ещё раз.</span></div></li>
+        <li style="--i:5"><i class="wn-ic">↩️</i><div><b>Вернуть последнее</b><span class="d">Кнопка сверху возвращает последний скопированный блок на прежнее место. Её можно нажимать несколько раз подряд.</span></div></li>
+        <li style="--i:6"><i class="wn-ic">📂</i><div><b>Таблица имён: как пришло, правильное, компания</b><span class="d">Три колонки A, B, C распознаются сами и сразу заполняют справочник с написаниями из заявок.</span></div></li>
+        <li style="--i:7"><i class="wn-ic">🔄</i><div><b>Что сделать после обновления</b><span class="d">Загрузите файлы на «Главной» и список активных сотрудников заново: тогда подтянутся компании и табельные номера.</span></div></li>
+      </ul>
+      <details class="wn-old">
+        <summary>Раньше · v2.6 · WFM · 6 декабря 2026</summary>
+        <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic">🏷️</i><div><b>Вкладка «Для WFM»</b><span class="d">Люди собраны в блоки по компаниям: имя, единица, кост-код. Под каждым блоком кнопка «Копировать для WFM».</span></div></li>
+        <li style="--i:1"><i class="wn-ic">🗂️</i><div><b>Список активных сотрудников</b><span class="d">Загружается прямо на вкладке, оттуда берутся кост-коды. Его нужно обновлять каждую ночь, сайт напомнит, если он устарел.</span></div></li>
+        <li style="--i:2"><i class="wn-ic">🔗</i><div><b>Поиск «Имя Фамилия + Компания»</b><span class="d">Порядок слов и разные записи одной компании не мешают. Если кост-кодов несколько, выбираете нужный.</span></div></li>
+        <li style="--i:3"><i class="wn-ic">🏢</i><div><b>Компания в справочнике</b><span class="d">При добавлении человека теперь указывается компания. Сайт подсказывает её из списка активных.</span></div></li>
+        <li style="--i:4"><i class="wn-ic">🎚️</i><div><b>Фильтры</b><span class="d">Сверху можно выбрать компанию, адресатора и смену.</span></div></li>
+      </ul>
+      </details>
+      <details class="wn-old">
+        <summary>Раньше · v2.5 · Список имён · 5 декабря 2026</summary>
+        <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic">🗂️</i><div><b>Новая вкладка «Имена»</b><span class="d">После загрузки файлов в ней сразу виден весь список, как в экспорте: локация, адресатор и сотрудники, День и Ночь отдельно.</span></div></li>
+        <li style="--i:1"><i class="wn-ic">🔎</i><div><b>Автозамена имён</b><span class="d">Загрузите таблицу с правильными именами, и точные совпадения заменятся сами. Регистр, «ё/е», лишние пробелы и табельные номера учитываются.</span></div></li>
+        <li style="--i:2"><i class="wn-ic">➕</i><div><b>Кого нет в списке</b><span class="d">Такие имена подсвечены. Их можно добавить в общий справочник по одному или всех сразу.</span></div></li>
+        <li style="--i:3"><i class="wn-ic">📚</i><div><b>Справочник</b><span class="d">Хранится в браузере. Его можно править, скачать в Excel и загрузить на другом компьютере.</span></div></li>
+        <li style="--i:4"><i class="wn-ic">📥</i><div><b>Выгрузка с правильными именами</b><span class="d">Тот же вид, что у экспорта. Ненайденные имена в файле выделены красным.</span></div></li>
+      </ul>
+      </details>
+      <details class="wn-old">
+        <summary>Раньше · v2.4 · Сакура в снегу · 11 ноября 2026</summary>
+        <ul class="wn-list">
         <li style="--i:0"><i class="wn-ic">🌸</i><div><b>Сакура в снегу</b><span class="d">Лепестки летят вместе со снегом и разлетаются от курсора. Когда файлы обработаны, налетает порыв ветра.</span></div></li>
         <li style="--i:1"><i class="wn-ic">🗻</i><div><b>Фудзи на фоне</b><span class="d">Гора со снежной шапкой. В тёмной теме над ней луна, в светлой красное солнце.</span></div></li>
         <li style="--i:2"><i class="wn-ic">🏮</i><div><b>Бумажные фонарики</b><span class="d">Вместо гирлянды под шапкой качаются красные фонарики.</span></div></li>
@@ -112,6 +146,7 @@
         <li style="--i:5"><i class="wn-ic">🎨</i><div><b>Новая палитра</b><span class="d">Индиго ночи, сакура и киноварь. В светлой теме тёплая рисовая бумага.</span></div></li>
         <li style="--i:6"><i class="wn-ic">🎍</i><div><b>Выключатель стиля</b><span class="d">Кнопка 🌸 в шапке или клавиша <kbd>S</kbd> возвращает чистую зиму. Выбор запоминается.</span></div></li>
       </ul>
+      </details>
       <details class="wn-old">
         <summary>Раньше · v2.3 · Зима · 8 ноября 2026</summary>
         <ul class="wn-list">
@@ -141,7 +176,7 @@
         <li style="--i:7"><i class="wn-ic">📤</i><div><b>Экспорт</b><span class="d">Данные сотрудников выгружаются в Excel для удобства и скорости в работе.</span></div></li>
         </ul>
       </details>
-      <div class="wn-foot"><span>Версия 2.4 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
+      <div class="wn-foot"><span>Версия 3.0 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
     </div>
   </div>
    <!-- ПАНЕЛЬ СПРАВКИ -->
@@ -153,7 +188,7 @@
 
 <div class="whats-new-body">
   <p class="hp-lead">От загрузки файлов до печати и экспорта. Нужный раздел можно открыть кнопками ниже.</p>
-  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button></nav>
+  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button><button type="button" data-go="hp9">Для WFM</button></nav>
   <section class="hp-sec" id="hp1">
     <h3><span class="hp-n">1</span>Импорт файлов</h3>
     <p>Перетащите Excel-файлы (<code>.xlsx</code> или <code>.xls</code>) в зону загрузки или нажмите на неё и выберите файлы. Можно сразу много. Пока идёт обработка, блок заполняется голубым льдом, а внутри показан процент.</p>
@@ -211,7 +246,22 @@
       <details><summary>Снег мешает или тормозит</summary><p>Нажмите кнопку ❄️ в шапке или клавишу <kbd>W</kbd>. Все эффекты выключатся, а выбор запомнится.</p></details>
     </div>
   </section>
-  <div class="wn-foot"><span>Версия 2.4 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
+  <section class="hp-sec" id="hp9">
+<h3><span class="hp-n">9</span>Вкладка «Для WFM»</h3>
+<p>Здесь имена из заявок превращаются в готовые строки для WFM: правильное имя, единица, кост-код. Внутри страницы три вкладки: <b>Копирование</b>, <b>Список</b> и <b>Справочник</b>.</p>
+<ul>
+<li><b>Каждую ночь</b> загружайте «Список активных сотрудников» (кнопка на вкладке «Копирование»). Если он старше этой ночи, сайт предупредит.</li>
+<li><b>Справочник правильных имён.</b> Загрузите таблицу (Excel или CSV): колонка 1 как пришло в заявках, колонка 2 правильный вариант, колонка 3 компания. Заменяются только точные совпадения: регистр, «ё/е», пробелы и точки не мешают.</li>
+<li><b>Компания человека</b> берётся в таком порядке: справочник; табельный номер (значит, KAZ MINERALS AKTOGAY); колонка «Компания / Company» в файле заявки; название файла. Откуда взята компания, написано в строке.</li>
+<li><b>Кост-код</b> ищется по табельному, а если его нет, по «Имя Фамилия + Компания». Если кост-кодов несколько, выберите нужный в списке в строке: выбор запомнится.</li>
+<li><b>Тёзки.</b> Одинаковое правильное имя в разных компаниях — разные люди. Добавляйте каждого отдельно: компания и написания из заявок их различают. Если сайт не может понять, чей это, нажмите «Это: …» у нужного человека.</li>
+<li><b>Копирование.</b> Фильтры сверху: компания, адресатор, смена. Под блоком кнопка <b>📋 Копировать для WFM</b>: три колонки без заголовка, вставляйте в WFM как есть. После копирования рядом появится «Уже копировали», а блок уйдёт вниз. Кнопка <b>↩ Вернуть последнее</b> возвращает блок наверх. Если в блоке что-то изменилось, он снова считается нескопированным.</li>
+<li><b>Пометки.</b> В копирование входят только люди с однозначным кост-кодом. Остальные помечены: нет в списке активных (новичок, подождите ночного обновления), компания не совпала, нет в справочнике, тёзки.</li>
+<li><b>Откуда данные.</b> После загрузки файлов на «Главной» список появляется здесь сам. Если вы обновили сайт, загрузите файлы заявок заново, чтобы подтянулись компании. Всё хранится в браузере: справочник можно скачать копией на вкладке «Справочник».</li>
+</ul>
+</section>
+
+<div class="wn-foot"><span>Версия 3.0 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
 </div>
 </div>
 </body>

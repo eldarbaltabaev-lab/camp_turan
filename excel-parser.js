@@ -154,6 +154,14 @@ function findEmployees(rows) {
 
   if (headerRow === -1) return [];
 
+  // Колонка «Компания / Company» — в той же строке заголовка (обычно 9-я строка, 7-й столбец G).
+  // Если заголовка с таким названием нет, берём столбец G.
+  let companyCol = CONTRACTOR_COL;
+  const headCells = rows[headerRow];
+  for (let c = 0; c < Math.min(headCells.length, 25); c++) {
+    if (/компани|company/i.test(String(headCells[c] ?? ''))) { companyCol = c; break; }
+  }
+
   const employees = [];
   for (let r = headerRow + 1; r < rows.length; r++) {
     const row = rows[r];
@@ -190,7 +198,8 @@ function findEmployees(rows) {
       .map((v) => String(v ?? ''))
       .join(' ');
 
-    employees.push({ name: finalName, rowText });
+    // company — как написано в файле (может быть пустым); isTab — вместо имени стоит табельный номер
+    employees.push({ name: finalName, rowText, company: String(row[companyCol] ?? '').trim(), isTab: isTabNumber });
   }
 
   return employees;
