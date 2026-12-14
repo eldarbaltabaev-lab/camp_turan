@@ -1,5 +1,5 @@
-import { parseWorkbook } from './excel-parser.js?v=4';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=4';
+import { parseWorkbook } from './excel-parser.js?v=5';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=5';
 
 
 
@@ -197,7 +197,7 @@ async function handleFiles(files, restoreTs) {
     const { sheets } = parseWorkbook(workbook); 
     
     const counted = countWorkbook(sheets);
-    results.push({ fileName: file.name, ...counted });
+    results.push({ fileName: file.name, sheets: sheets.length, ...counted });
   } catch (err) {
     console.error('Ошибка при обработке', file.name, err);
     errors.push({ fileName: file.name, message: err.message });
@@ -212,7 +212,7 @@ async function handleFiles(files, restoreTs) {
   }`;
 
   if (results.length) {
-    renderSummary(sumResults(results), results.length, results);
+    renderSummary(sumResults(results), results.length, results, errors);
   }
 
   renderResults(results, errors);
@@ -248,13 +248,14 @@ function setDropzoneText(mainText, hintText) {
 
 /* ---------- Рендер: итог ---------- */
 
-function renderSummary(sum, fileCount, results) {
+function renderSummary(sum, fileCount, results, errors = []) {
   summaryEl.classList.remove('hidden');
   summaryEl.innerHTML = '';
 
   const h = document.createElement('h2');
-  h.textContent = `Общий итог по ${fileCount} файлам`;
+  h.textContent = `Общий итог по ${fileCount} ${fileCount % 10 === 1 && fileCount % 100 !== 11 ? 'файлу' : 'файлам'}`;
   summaryEl.append(h);
+  summaryEl.append(renderKpis(sum, fileCount, results, errors));
 
   const grid = document.createElement('div');
   grid.className = 'summary-grid';
@@ -267,6 +268,47 @@ function renderSummary(sum, fileCount, results) {
     renderSummaryTable('Ночь', sum.night, nightFiles, { clickable: true, period: 'night' })
   );
   summaryEl.append(grid);
+}
+
+/* Карточки с крупными числами и строка подробностей над таблицами итога */
+const nf = (n) => n.toLocaleString('ru-RU');
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many;
+}
+function renderKpis(sum, fileCount, results, errors) {
+  const people = (c) => Object.entries(c).reduce((a, [k, v]) => (k === 'LBX' ? a : a + (v || 0)), 0);
+  const locCount = (c) => Object.entries(c).filter(([k, v]) => k !== 'LBX' && k !== 'UNKNOWN' && v > 0).length;
+  const day = people(sum.day.counts), night = people(sum.night.counts), all = day + night;
+  const lbxD = sum.day.counts.LBX || 0, lbxN = sum.night.counts.LBX || 0;
+  const unknown = (sum.day.counts.UNKNOWN || 0) + (sum.night.counts.UNKNOWN || 0);
+  const sheets = results.reduce((a, r) => a + (r.sheets || 0), 0);
+  const addrs = new Set(results.flatMap((r) => [r.addressorDay, r.addressorNight]).filter(Boolean).map((a) => a.trim()));
+  let top = null;
+  for (const k of getCategories()) {
+    if (k === 'LBX' || k === 'UNKNOWN') continue;
+    const v = (sum.day.counts[k] || 0) + (sum.night.counts[k] || 0);
+    if (v && (!top || v > top.v)) top = { k, v };
+  }
+  const card = (label, value, note, cls = '') => `<div class="kpi ${cls}"><span class="kpi-l">${label}</span><b class="kpi-v">${nf(value)}</b><small class="kpi-n">${note}</small></div>`;
+  const fact = (icon, html, cls = '') => `<span class="fact ${cls}">${window.Icon ? Icon(icon) : ''}<span>${html}</span></span>`;
+  const box = document.createElement('div');
+  box.className = 'summary-kpis';
+  box.innerHTML = `<div class="kpi-row">
+      ${card('День', day, `${plural(day, 'человек', 'человека', 'человек')} · ${locCount(sum.day.counts)} ${plural(locCount(sum.day.counts), 'локация', 'локации', 'локаций')}`, 'kpi-day')}
+      ${card('Ночь', night, `${plural(night, 'человек', 'человека', 'человек')} · ${locCount(sum.night.counts)} ${plural(locCount(sum.night.counts), 'локация', 'локации', 'локаций')}`, 'kpi-night')}
+      ${card('Всего', all, `день ${pct(day, all)}% · ночь ${pct(night, all)}%, без LBX`, 'kpi-all')}
+      ${card('Ланчбоксы (LBX)', lbxD + lbxN, `день ${nf(lbxD)} · ночь ${nf(lbxN)}`, 'kpi-lbx')}
+    </div>
+    <div class="facts">
+      ${fact('file', `Файлов: <b>${nf(fileCount)}</b>, листов: <b>${nf(sheets)}</b>`)}
+      ${fact('users', `Адресаторов: <b>${nf(addrs.size)}</b>`)}
+      ${top ? fact('target', `Больше всего: <b>${top.k}</b> — ${nf(top.v)} (${pct(top.v, all)}%)`) : ''}
+      ${fact(unknown ? 'alert' : 'check', `Без локации: <b>${nf(unknown)}</b>`, unknown ? 'warn' : 'ok')}
+      ${fact(errors.length ? 'alert' : 'check', `Ошибок в файлах: <b>${nf(errors.length)}</b>`, errors.length ? 'warn' : 'ok')}
+    </div>`;
+  return box;
 }
 
 function countFilesByLocation(results, period) {

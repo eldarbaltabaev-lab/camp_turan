@@ -4,16 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Для WFM</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <link rel="stylesheet" href="winter.css?v=4" />
-  <link rel="stylesheet" href="japan.css?v=4" />
-  <link rel="stylesheet" href="roster.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="winter.css?v=5" />
+  <link rel="stylesheet" href="roster.css?v=5" />
+  <link rel="stylesheet" href="paper.css?v=5" />
+  <script src="icons.js?v=5"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
+      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
       var theme = localStorage.getItem('site-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
-      try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
+      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('paper', 'jp-off');
+      try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
       document.documentElement.classList.add('no-transition');
       window.addEventListener('DOMContentLoaded', function() {
         setTimeout(function() {
@@ -31,7 +35,7 @@
         <a href="page2.html">Настройки</a>
         <a href="page3.html">Для WFM</a>
         <span class="theme-switch">
-          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему">☀️</button>
+          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему"></button>
         </span>
       </nav>
     </div>
@@ -46,15 +50,15 @@
 
     <div id="rsApp"></div>
 
-    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · данные хранятся в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.1 · данные хранятся в вашем браузере</footer>
   </main>
 
   <input type="file" id="rsFile" accept=".xlsx,.xls,.csv" hidden />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="roster-core.js?v=4"></script>
-  <script src="big-store.js?v=4"></script>
-  <script src="roster.js?v=4"></script>
-  <script src="winter.js?v=4"></script>
-  <script src="japan.js?v=4"></script>
+  <script src="settings.js?v=5"></script>
+  <script src="roster-core.js?v=5"></script>
+  <script src="big-store.js?v=5"></script>
+  <script src="roster.js?v=5"></script>
+  <script src="winter.js?v=5"></script>
 </body>
 </html>

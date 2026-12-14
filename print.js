@@ -108,16 +108,16 @@ function showPrintDialog(opts) {
 
     let icon, title, lead;
     if (opts.kind === 'empty') {
-      icon = '📂'; title = 'Файлы ещё не загружены';
+      icon = 'folder'; title = 'Файлы ещё не загружены';
       lead = 'Сначала перетащите .xlsx в зону загрузки, затем нажмите печать.';
     } else if (canPrint) {
-      icon = '🖨️'; title = 'Часть листов не попадёт в печать';
+      icon = 'printer'; title = 'Часть листов не попадёт в печать';
       lead = `К печати готово <b>${total}</b> ${pdPlural(total, 'лист', 'листа', 'листов')} из <b>${all}</b>. Пропущено: <b>${skipped.length}</b>.`;
     } else if (skipped.length) {
-      icon = '📄'; title = 'Печатать нечего';
+      icon = 'file'; title = 'Печатать нечего';
       lead = `Во всех листах (${skipped.length}) в столбце C нет ни одной фамилии.`;
     } else {
-      icon = '📄'; title = 'Нет листов для печати';
+      icon = 'file'; title = 'Нет листов для печати';
       lead = `В загруженных файлах нет листов для режима «${modeLabel}».`;
     }
 
@@ -140,7 +140,7 @@ function showPrintDialog(opts) {
     overlay.innerHTML = `
       <div class="pd-card ${skipped.length ? 'pd-warn' : ''}" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
         <div class="pd-head">
-          <span class="pd-icon" aria-hidden="true">${icon}</span>
+          <span class="pd-icon" aria-hidden="true">${window.Icon ? Icon(icon) : ''}</span>
           <div><div class="pd-title" id="pdTitle">${title}</div><p class="pd-lead">${lead}</p></div>
         </div>
         <div class="pd-body">${note}${list}</div>
@@ -189,7 +189,7 @@ function showPrintDialog(opts) {
       else if (act === 'cancel') close(false);
       else if (act === 'copy') {
         const text = skipped.map((s, i) => `${i + 1}. ${s.fileName} — лист «${s.sheetName}» (${s.pass === 1 ? 'Ночь' : 'День'})`).join('\n');
-        const done = () => { btn.textContent = 'Скопировано ✓'; setTimeout(() => { btn.textContent = 'Скопировать список'; }, 1600); };
+        const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => { btn.textContent = 'Скопировать список'; }, 1600); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
         else {
           const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';

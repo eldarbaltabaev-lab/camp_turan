@@ -21,7 +21,8 @@
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* без памяти тоже работает */ } },
   };
-  let on = store.get('winter') ? store.get('winter') === 'on' : !reduce;
+  // снег по умолчанию выключен (оформление «Бумага»); включается кнопкой со снежинкой, выбор запоминается в 'snow'
+  let on = store.get('snow') === 'on' && !reduce;
   R.classList.toggle('winter-off', !on);
 
   /* ---------- холст со снегом ---------- */
@@ -132,20 +133,20 @@
     const chipHost = host.parentElement;
     const tg = document.createElement('button');
     tg.id = 'winterToggle'; tg.className = 'theme-toggle winter-toggle'; tg.type = 'button';
-    tg.title = 'Зимние эффекты: снег, гирлянда, искры (W)'; tg.textContent = '❄️';
+    tg.title = 'Снег (W)'; tg.innerHTML = (window.Icon ? Icon('snow') : '');
     tg.setAttribute('aria-label', 'Зимние эффекты'); tg.setAttribute('aria-pressed', on);
     tg.addEventListener('click', () => {
-      on = !on; store.set('winter', on ? 'on' : 'off'); R.classList.toggle('winter-off', !on); tg.setAttribute('aria-pressed', on);
+      on = !on; store.set('snow', on ? 'on' : 'off'); R.classList.toggle('winter-off', !on); tg.setAttribute('aria-pressed', on);
       if (on) { resize(); buildGarland(); } run();
     });
     host.insertAdjacentElement('afterend', tg);
 
     const now = new Date(), m = now.getMonth(), day = now.getDate();
     let html = '';
-    if (m === 0 && day <= 10) html = '<i>🎆</i><span>С Новым годом!</span>';
+    if (m === 0 && day <= 10) html = '<i>' + (window.Icon ? Icon('calendar') : '') + '</i><span>С Новым годом!</span>';
     else if (m >= 10) {
       const days = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
-      html = '<i>🎄</i><b>' + days + '</b><span> дн. до Нового года</span>';
+      html = '<i>' + (window.Icon ? Icon('calendar') : '') + '</i><b>' + days + '</b><span> дн. до Нового года</span>';
     }
     if (html) {
       const chip = document.createElement('span');
@@ -163,7 +164,7 @@
     if (n - lastSpark < 70 || alive > 14) return;
     lastSpark = n;
     const s = document.createElement('i');
-    s.className = 'spark'; s.textContent = '❄';
+    s.className = 'spark'; s.textContent = '•';
     s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
     s.style.fontSize = (8 + Math.random() * 7) + 'px';
     s.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
@@ -230,7 +231,7 @@
 
   /* ---------- кнопка «наверх» ---------- */
   const up = document.createElement('button');
-  up.className = 'to-top'; up.type = 'button'; up.title = 'Наверх'; up.setAttribute('aria-label', 'Наверх'); up.textContent = '↑';
+  up.className = 'to-top'; up.type = 'button'; up.title = 'Наверх'; up.setAttribute('aria-label', 'Наверх'); up.innerHTML = (window.Icon ? Icon('arrowUp') : '');
   up.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
   document.body.appendChild(up);
   addEventListener('scroll', () => up.classList.toggle('show', scrollY > 500), { passive: true });

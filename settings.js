@@ -193,7 +193,7 @@ function initTheme() {
   if (!btn) return;
 
   // Устанавливаем правильную иконку при загрузке
-  btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+  btn.innerHTML = window.Icon ? Icon(saved === 'dark' ? 'sun' : 'moon') : '';
 
   // Обработчик клика
   btn.addEventListener('click', () => {
@@ -202,7 +202,7 @@ function initTheme() {
     
     document.documentElement.dataset.theme = next;
     localStorage.setItem('site-theme', next);
-    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    btn.innerHTML = window.Icon ? Icon(next === 'dark' ? 'sun' : 'moon') : '';
   });
 }
 
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
 
   // Ставим правильную иконку
-  btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+  btn.innerHTML = window.Icon ? Icon(currentTheme === 'dark' ? 'sun' : 'moon') : '';
 
   // Обработчик клика
   btn.addEventListener('click', () => {
@@ -235,6 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('site-theme', currentTheme);
     
     // Меняем иконку
-    btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    btn.innerHTML = window.Icon ? Icon(currentTheme === 'dark' ? 'sun' : 'moon') : '';
   });
 });

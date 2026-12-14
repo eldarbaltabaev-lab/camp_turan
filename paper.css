@@ -1,0 +1,147 @@
+/* paper.css · оформление «Бумага». Подключается последним на всех страницах и действует,
+   пока у <html> есть класс paper (его ставит скрипт в <head>).
+   Светлая тема — тёплая бумага, тёмная — «чернила». Шрифты: PT Serif для заголовков и чисел, Inter для текста. */
+@import url('https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+
+html.paper {
+  --bg: #f5f1e8; --bg-2: #fbf8f2; --card: #fffdf8; --card-2: #faf6ee; --block: #efe9dc; --panel: #fffdf8;
+  --border: #cfc6b4; --border-soft: #e2dbcc; --text: #1f1b16; --muted: #6f6656; --line: #1f1b16;
+  --accent: #8a1c1c; --accent-2: #8a1c1c; --accent-3: #8a1c1c; --teal: #2f6b3a; --warning: #9a5b00; --success: #2f6b3a;
+  --error: #a32020; --error-bg: #fbeaea; --error-border: #e3b4b4;
+  --gradient: #1f1b16; --gradient-soft: #f3ece0; --glow: none; --glow-sm: none; --shadow-card: none; --shadow-hover: none;
+  --focus-ring: 0 0 0 3px rgba(138, 28, 28, .25);
+  --on-accent: #fffdf8; --btn-bg: #1f1b16; --btn-fg: #fffdf8; --zebra: #faf6ee; --warn-bg: #fbf1df; --warn-bd: #e0c38f;
+  --serif: 'PT Serif', Georgia, serif; --sans: 'Inter', system-ui, 'Segoe UI', Arial, sans-serif; --disp: var(--serif);
+  --r-card: 3px; --r-btn: 3px;
+}
+html.paper[data-theme="dark"] {
+  --bg: #1a1814; --bg-2: #211e19; --card: #221f1a; --card-2: #282420; --block: #2d2923; --panel: #221f1a;
+  --border: #4a443a; --border-soft: #36312a; --text: #ece6da; --muted: #a59c8a; --line: #ece6da;
+  --accent: #e08470; --accent-2: #e08470; --accent-3: #e08470; --teal: #8cc79a; --warning: #e3b05c; --success: #8cc79a;
+  --error: #f08c8c; --error-bg: #3a2220; --error-border: #6b3a36;
+  --gradient: #ece6da; --gradient-soft: #2d2923;
+  --focus-ring: 0 0 0 3px rgba(224, 132, 112, .35);
+  --on-accent: #1a1814; --btn-bg: #ece6da; --btn-fg: #1a1814; --zebra: #26231e; --warn-bg: #33291a; --warn-bd: #6b5428;
+}
+
+/* ---------- без украшений прежних тем ---------- */
+html.paper *, html.paper *::before, html.paper *::after { text-shadow: none !important; }
+html.paper body::before, html.paper body::after, html.paper::after, html.paper header::after, html.paper h1::before,
+html.paper .dropzone-inner::before, html.paper .summary::before, html.paper .summary::after, html.paper .card::before,
+html.paper .file-title::before, html.paper #status::before, html.paper .nvg a[aria-current="page"]::after,
+html.paper #results:empty::before, html.paper .whats-new-header::after, html.paper .wn-list li::before,
+html.paper .water, html.paper .jp-k, html.paper #japanToggle { display: none !important; }
+html.paper * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.paper *:not(input):not(select):not(textarea):not(.to-top) { box-shadow: none !important; }
+html.paper button:hover, html.paper .print-btn:hover, html.paper .card:hover, html.paper .rs-btn:hover { transform: none !important; }
+html.paper .dropzone, html.paper .card, html.paper .summary, html.paper header, html.paper .rs-gh, html.paper .rs-tile,
+html.paper .whats-new-panel, html.paper .whats-new-header { background-image: none !important; }
+
+/* ---------- основа ---------- */
+html.paper, html.paper body { background: var(--bg) !important; color: var(--text); }
+html.paper body, html.paper button, html.paper input, html.paper select, html.paper textarea, html.paper td, html.paper th,
+html.paper .print-btn, html.paper kbd, html.paper .ny-chip, html.paper .dz-pct, html.paper .wn-pill, html.paper .wn-list li b { font-family: var(--sans) !important; }
+html.paper h1, html.paper h2, html.paper h3, html.paper .whats-new-title, html.paper .dropzone-inner strong, html.paper .kpi-v,
+html.paper .rs-gt b, html.paper .wf-at, html.paper .section-title, html.paper .wn-version-tag { font-family: var(--serif) !important; }
+html.paper h1 { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text) !important;
+  font-size: 34px !important; font-weight: 700 !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+html.paper .muted, html.paper .hint { color: var(--muted) !important; }
+html.paper .ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; }
+html.paper [data-icon] { display: inline-flex; font-style: normal; }
+
+/* ---------- шапка ---------- */
+html.paper header { background: var(--bg-2) !important; border-bottom: 2px solid var(--line) !important; }
+html.paper .nvg a { color: var(--muted) !important; background: none !important; border-radius: 0 !important; }
+html.paper .nvg a:hover { color: var(--text) !important; }
+html.paper .nvg a[aria-current="page"] { color: var(--text) !important; text-decoration: underline; text-decoration-color: var(--accent);
+  text-underline-offset: 6px; text-decoration-thickness: 2px; }
+html.paper .whats-new-btn, html.paper .theme-toggle, html.paper .ny-chip {
+  display: inline-flex; align-items: center; gap: 7px; background: transparent !important; border: 1px solid var(--border) !important;
+  color: var(--text) !important; border-radius: var(--r-btn) !important; }
+html.paper .theme-toggle { justify-content: center; }
+html.paper .theme-toggle .ic { width: 18px; height: 18px; }
+html.paper .theme-toggle[aria-pressed="true"] { background: var(--block) !important; border-color: var(--line) !important; }
+html.paper .ny-chip i { display: inline-flex; color: var(--accent); font-style: normal; }
+html.paper .ny-chip b { color: var(--accent) !important; font-family: var(--serif) !important; }
+
+/* ---------- зона загрузки и строка действий ---------- */
+html.paper .dropzone { background: var(--card) !important; border: 1px dashed var(--border) !important; border-radius: var(--r-card) !important; min-height: 120px !important; }
+html.paper .dropzone.hover { border-color: var(--accent) !important; background: var(--card-2) !important; }
+html.paper .dropzone-inner strong { color: var(--text) !important; font-weight: 400 !important; font-style: italic; font-size: 18px !important; }
+html.paper .dropzone.processing { background: linear-gradient(90deg, var(--block) var(--progress, 0%), var(--card) var(--progress, 0%)) !important; }
+html.paper .dz-pct { color: var(--text) !important; }
+html.paper .actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin: 20px 0 0; }
+html.paper #status { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important;
+  color: var(--success) !important; font-weight: 600 !important; }
+html.paper .print-buttons { position: static !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 8px !important; margin-left: auto; }
+html.paper .print-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px !important; font-weight: 600 !important;
+  padding: 9px 14px !important; border-radius: var(--r-btn) !important; background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line) !important; }
+html.paper .print-btn:hover { background: var(--block) !important; }
+html.paper .print-btn-export { background: var(--btn-bg) !important; color: var(--btn-fg) !important; }
+html.paper .print-btn-export:hover { opacity: .88; background: var(--btn-bg) !important; }
+html.paper .print-btn[hidden] { display: none !important; }
+
+/* ---------- общий итог ---------- */
+html.paper .summary, html.paper .card { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-card) !important; }
+html.paper .summary h2, html.paper .file-title { font-size: 21px !important; color: var(--text) !important; }
+html.paper .summary-kpis { margin: 4px 0 24px; }
+html.paper .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+html.paper .kpi { border-top: 2px solid var(--line); padding-top: 14px; min-width: 0; }
+html.paper .kpi-l { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+html.paper .kpi-v { display: block; margin-top: 4px; font-size: 40px; line-height: 1.1; font-weight: 700; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
+html.paper .kpi-n { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+html.paper .kpi-lbx .kpi-v { color: var(--accent); }
+html.paper .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border-soft); font-size: 13.5px; color: var(--muted); }
+html.paper .fact { display: inline-flex; align-items: center; gap: 6px; }
+html.paper .fact b { color: var(--text); }
+html.paper .fact.ok .ic { color: var(--success); }
+html.paper .fact.warn, html.paper .fact.warn b { color: var(--error); }
+html.paper .summary-grid h3, html.paper .file-grid h3 { font-size: 17px !important; color: var(--text) !important; }
+html.paper .counts td { border-color: var(--border-soft) !important; padding-top: 8px !important; padding-bottom: 8px !important; color: var(--text); }
+html.paper .counts tr:nth-child(even) td { background: var(--zebra) !important; }
+html.paper .counts.clickable tr:hover td { background: var(--block) !important; }
+html.paper .counts tr.active td, html.paper .counts tr.is-active td { background: var(--block) !important; box-shadow: inset 3px 0 0 var(--accent) !important; }
+html.paper .value-cell { font-weight: 700 !important; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+html.paper .files-cell { color: var(--muted) !important; font-style: italic; }
+html.paper tr.lbx td { color: var(--accent) !important; }
+html.paper .sheet-loc { color: var(--muted) !important; }
+html.paper .filter-panel { background: var(--warn-bg) !important; border: 1px solid var(--warn-bd) !important; border-radius: var(--r-card) !important; }
+
+/* ---------- кнопки, поля, карточки на других страницах ---------- */
+html.paper .btn, html.paper .rs-btn, html.paper .rs-mini, html.paper .kw-btn { border-radius: var(--r-btn) !important; display: inline-flex; align-items: center; gap: 7px; justify-content: center; }
+html.paper .btn-primary, html.paper .rs-btn.rs-primary, html.paper .rs-seg button.on { background: var(--btn-bg) !important; color: var(--btn-fg) !important; border-color: var(--btn-bg) !important; }
+html.paper .btn-secondary, html.paper .rs-btn:not(.rs-primary), html.paper .rs-mini { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
+html.paper input, html.paper select, html.paper textarea { border-radius: var(--r-btn) !important; background: var(--card) !important; color: var(--text) !important; border-color: var(--border) !important; }
+html.paper .rs-group, html.paper .rs-bkwrap, html.paper .wf-act, html.paper .rs-info, html.paper .rs-tile, html.paper .rs-empty { border-radius: var(--r-card) !important; background: var(--card) !important; border-color: var(--border) !important; }
+html.paper .rs-group { border-left: 3px solid var(--accent) !important; }
+html.paper .rs-gh { background: var(--card-2) !important; }
+html.paper .wf-warn { background: var(--warn-bg) !important; border: 1px solid var(--warn-bd) !important; color: var(--warning) !important; border-radius: var(--r-card) !important; display: flex; gap: 8px; align-items: flex-start; }
+html.paper .wf-night { background: var(--warn-bg) !important; color: var(--warning) !important; border-radius: var(--r-btn) !important; }
+html.paper .rs-eic { display: flex; justify-content: center; color: var(--muted); }
+html.paper .rs-eic .ic { width: 40px; height: 40px; stroke-width: 1.5; }
+html.paper .rs-tabs button.on, html.paper .rs-tabs button[aria-selected="true"] { border-color: var(--accent) !important; }
+html.paper .rs-cnt { border-radius: var(--r-btn) !important; }
+html.paper .rs-cnt .ic { color: var(--warning); }
+html.paper .wf-copied { color: var(--success) !important; display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- окна «Что нового» и «Справка» ---------- */
+html.paper .whats-new-panel { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: var(--r-card) !important; }
+html.paper .whats-new-header { border-bottom: 2px solid var(--line) !important; }
+html.paper .whats-new-title { display: inline-flex; align-items: center; gap: 10px; color: var(--text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html.paper .wn-ic { display: grid !important; place-items: center; color: var(--accent); background: var(--block) !important; border: 1px solid var(--border-soft) !important; border-radius: var(--r-btn) !important; }
+html.paper .wn-ic .ic { width: 20px; height: 20px; }
+html.paper .wn-pill { background: var(--accent) !important; color: var(--on-accent) !important; border-radius: var(--r-btn) !important; animation: none !important; }
+html.paper .wn-ok { background: var(--btn-bg) !important; color: var(--btn-fg) !important; border-radius: var(--r-btn) !important; }
+html.paper .hp-toc button { border-radius: var(--r-btn) !important; }
+html.paper .hp-n { background: var(--btn-bg) !important; color: var(--btn-fg) !important; border-radius: var(--r-btn) !important; }
+html.paper kbd { border-radius: var(--r-btn) !important; }
+
+/* ---------- прочее ---------- */
+html.paper .to-top { border-radius: var(--r-btn) !important; background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line) !important; display: grid; place-items: center; }
+html.paper .to-top .ic { width: 20px; height: 20px; }
+html.paper .pd-icon { color: var(--accent); background: var(--block) !important; }
+html.paper .pd-icon .ic { width: 24px; height: 24px; }
+html.paper .foot { color: var(--muted) !important; border-top: 1px solid var(--border-soft); }
+html.paper .rs-toast { border-radius: var(--r-card) !important; }
+@media (max-width: 900px) { html.paper .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { html.paper .actions-bar .print-buttons, html.paper .summary-kpis .facts { display: none !important; } }
