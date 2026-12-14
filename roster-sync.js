@@ -45,7 +45,7 @@ function buildSnapshot(files) {
   const groups = [...map.values()].filter((g) => g.emps.length);
   const k = (g) => `${g.loc}||${g.addr}`;
   groups.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
-  return { v: 2, ts: Date.now(), fileCount: files.length, fileNames, groups };
+  return { v: 2, ts: window.importedTs || Date.now(), fileCount: files.length, fileNames, groups };
 }
 
 function save() {

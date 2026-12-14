@@ -400,6 +400,9 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: var(--focus
 
 .print-btn-export { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5); }
 .print-btn-export:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, 0.8); }
+.print-btn-end { background: linear-gradient(135deg, #64748b, #334155); box-shadow: 0 8px 24px rgba(100, 116, 139, 0.45); }
+.print-btn-end:hover { box-shadow: 0 12px 30px rgba(100, 116, 139, 0.8); }
+.print-btn[hidden] { display: none; }
 
 /* --- ЧТО НОВОГО И СПРАВКА --- */
 .whats-new-btn {

@@ -109,8 +109,51 @@ dropzone.addEventListener('drop', (e) => {
 
 /* ---------- Обработка ---------- */
 window.importedFiles = [];
+window.importedTs = 0;            // время загрузки; при восстановлении берётся сохранённое (см. roster-sync.js)
 
-async function handleFiles(files) {
+/* ---------- Сеанс: загруженные файлы хранятся в IndexedDB (big-store.js) до «Завершить сеанс» ---------- */
+const SESSION_KEY = 'main-files-v1';
+const endBtn = document.getElementById('endSession');
+const showEnd = (on) => { if (endBtn) endBtn.hidden = !on; };
+
+async function saveSession(saved, ts) {
+  if (!window.BigStore || !saved.length) return;
+  const where = await window.BigStore.set(SESSION_KEY, { ts, files: saved });
+  if (where === 'mem') console.warn('Сеанс не сохранён: хранилище браузера недоступно, после обновления файлы придётся загрузить заново');
+}
+
+async function restoreSession() {
+  if (!window.BigStore) return;
+  const s = await window.BigStore.get(SESSION_KEY);
+  if (!s || !Array.isArray(s.files) || !s.files.length) return;
+  const files = s.files.map((f) => new File([f.buffer], f.name));
+  await handleFiles(files, s.ts);
+}
+
+async function endSession() {
+  if (!confirm('Завершить сеанс? Загруженные файлы и список для вкладки «Имена» будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
+  if (window.BigStore) {
+    await window.BigStore.del(SESSION_KEY);
+    await window.BigStore.del('roster-snapshot-v1');
+  }
+  try { localStorage.removeItem('roster-copied-v1'); } catch (e) { /* нет доступа */ }
+  window.importedFiles = [];
+  window.importedTs = 0;
+  activeLocation = null;
+  lastResults = [];
+  lastErrors = [];
+  resultsEl.innerHTML = '';
+  summaryEl.classList.add('hidden');
+  summaryEl.innerHTML = '';
+  const panel = document.getElementById('filterPanel');
+  if (panel) { panel.classList.add('hidden'); panel.innerHTML = ''; }
+  statusEl.textContent = 'Сеанс завершён: данные очищены';
+  showEnd(false);
+}
+if (endBtn) endBtn.addEventListener('click', endSession);
+
+// restoreTs — время из сохранённого сеанса (файлы восстанавливаются после перехода/обновления страницы)
+async function handleFiles(files, restoreTs) {
   if (processing) return;
   processing = true;
 
@@ -129,6 +172,8 @@ async function handleFiles(files) {
   lastErrors = [];
 
   window.importedFiles = [];
+  window.importedTs = restoreTs || Date.now();
+  const saved = [];
 
   const total = files.length;
   showProgress(0, total);
@@ -146,6 +191,7 @@ async function handleFiles(files) {
     // Читаем файл ОДИН раз
     const workbook = XLSX.read(buffer, { type: 'array' });
     window.importedFiles.push({ name: file.name, workbook, buffer });
+    saved.push({ name: file.name, buffer });
 
     // Передаем готовый workbook в парсер (он больше не читает файл заново)
     const { sheets } = parseWorkbook(workbook); 
@@ -170,6 +216,8 @@ async function handleFiles(files) {
   }
 
   renderResults(results, errors);
+  if (!restoreTs) await saveSession(saved, window.importedTs);
+  showEnd(window.importedFiles.length > 0);
   processing = false;
 }
 
@@ -445,3 +493,5 @@ function renderErrors(errors) {
 
   return card;
 }
+
+restoreSession();

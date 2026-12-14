@@ -47,6 +47,7 @@
     <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)">📥 Экспорт в Excel</button>
     <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы">☀️ Печать День</button>
     <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы">🌙 Печать Ночь</button>
+    <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden>🧹 Завершить сеанс</button>
   </div>
   <main class="container">
     <h1>Подсчёт сотрудников по локациям</h1>
@@ -79,6 +80,7 @@
 
   </main>
   <script src="settings.js"></script>
+  <script src="big-store.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script src="print.js"></script>
     <script type="module" src="export.js"></script>
@@ -91,7 +93,6 @@
       });
     </script>
   <script type="module" src="script.js"></script>
-<script src="big-store.js"></script>
 <script type="module" src="roster-sync.js"></script>
   <script src="winter.js"></script>
   <script src="japan.js"></script>
