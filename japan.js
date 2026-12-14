@@ -18,7 +18,7 @@
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* без памяти тоже работает */ } },
   };
-  let on = store.get('japan') !== 'off';
+  let on = !R.classList.contains('plain') && store.get('japan') !== 'off';   // в простом стиле выключено
   R.classList.toggle('jp-off', !on);
   // лепестки и фонарики двигаются, только если японский стиль включён и зимние эффекты не выключены
   const motionOK = () => on && !reduce && !R.classList.contains('winter-off');

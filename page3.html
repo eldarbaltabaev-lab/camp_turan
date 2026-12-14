@@ -8,11 +8,14 @@
   <link rel="stylesheet" href="winter.css" />
   <link rel="stylesheet" href="japan.css" />
   <link rel="stylesheet" href="roster.css" />
+  <link rel="stylesheet" href="plain.css" />
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
       var theme = localStorage.getItem('site-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
+      // простой стиль без украшений (plain.css); вернуть эффекты: localStorage.setItem('plain','off')
+      try { if (localStorage.getItem('plain') !== 'off') document.documentElement.classList.add('plain', 'winter-off', 'jp-off'); } catch (e) {}
       try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
       document.documentElement.classList.add('no-transition');
       window.addEventListener('DOMContentLoaded', function() {
