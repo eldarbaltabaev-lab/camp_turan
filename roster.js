@@ -2,7 +2,8 @@
    1) читает список, который «Главная» сохранила после разбора файлов (roster-sync.js);
    2) сопоставляет его со справочником правильных имён (roster-core.js) и подставляет верные имена;
    3) даёт добавить в справочник тех, кого в нём нет, и выгрузить результат в Excel.
-   Всё хранится в браузере: ключи roster-snapshot-v1 (список из файлов) и roster-master-v1 (справочник). */
+   Всё хранится в браузере. Большие данные — roster-snapshot-v1 (список из файлов), roster-active-v1 (активные)
+   и roster-master-v1 (справочник) — лежат в IndexedDB через big-store.js, а не в localStorage (там всего ~5 МБ). */
 (() => {
   'use strict';
   const Core = window.RosterCore;
@@ -15,25 +16,36 @@
   const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
 
   /* ---------- состояние ---------- */
-  let snap = load(SNAP_KEY, null);
+  const Big = window.BigStore;
+  let snap = null;                // загружаются из IndexedDB в init() → loadBig()
   const sane = (m) => (Array.isArray(m) ? m : []).filter((r) => r && r.name)
     .map((r) => ({ id: r.id || Core.uid(), name: String(r.name), keys: Array.isArray(r.keys) ? r.keys.map(String) : [], company: String(r.company || '') }));
-  let master = sane(load(MASTER_KEY, []));
+  let master = [];
   let book = Core.createBook(master);
   let stats = null;
   // список активных сотрудников (кост-коды) и выбранные вручную кост-коды, когда у человека их несколько
-  let active = load(ACT_KEY, null);
-  let oldActive = !!(active && active.data && active.data.v !== Core.ACTIVE_V);   // сохранён до поиска по табельному: нужно загрузить заново
-  if (oldActive) active = null;
-  let actIdx = active && active.data && active.data.rows ? Core.createActiveIndex(active.data) : null;
+  let active = null, oldActive = false, actIdx = null;
+  function setActive(a) {
+    active = a;
+    oldActive = !!(active && active.data && active.data.v !== Core.ACTIVE_V);   // сохранён до поиска по табельному: нужно загрузить заново
+    if (oldActive) active = null;
+    actIdx = active && active.data && active.data.rows ? Core.createActiveIndex(active.data) : null;
+    nameCo.clear();
+  }
+  // чтение больших данных из IndexedDB (или из памяти страницы, если IndexedDB недоступна)
+  async function loadBig(key) {
+    if (!key || key === SNAP_KEY) { snap = await Big.get(SNAP_KEY); copied = loadCopied(); }
+    if (!key || key === MASTER_KEY) master = sane(await Big.get(MASTER_KEY));
+    if (!key || key === ACT_KEY) setActive(await Big.get(ACT_KEY));
+  }
   let picks = load(PICK_KEY, {});
   if (!picks || typeof picks !== 'object') picks = {};
   let wfm = null;
   const view = { tab: 'wfm', period: 'day', filter: 'all', q: '', bq: '', wco: '', wad: '', wsh: '', wonly: false };
 
   function saveMaster() {
-    try { localStorage.setItem(MASTER_KEY, JSON.stringify(master)); return true; }
-    catch (e) { toast('Не удалось сохранить список: память браузера заполнена', 'er'); return false; }
+    Big.set(MASTER_KEY, master).then((w) => { if (w === 'mem') toast('Справочник сохранён только до закрытия страницы: хранилище браузера недоступно', 'wr'); });
+    return true;
   }
 
   function savePicks() { try { localStorage.setItem(PICK_KEY, JSON.stringify(picks)); } catch (e) { toast('Не удалось сохранить выбор кост-кода', 'er'); } }
@@ -471,11 +483,11 @@
     const r = Core.parseActive(rows);
     if (r.error) return toast(r.error, 'er');
     const next = { ts: Date.now(), file: file.name, data: r.data };
-    try { localStorage.setItem(ACT_KEY, JSON.stringify(next)); }
-    catch (e) { return toast('Не удалось сохранить список: он не помещается в память браузера', 'er'); }
-    active = next; oldActive = false; actIdx = Core.createActiveIndex(active.data); nameCo.clear();
+    const where = await Big.set(ACT_KEY, next);
+    setActive(next);
     refresh();
-    toast(`Список активных загружен: ${r.count} сотрудников, из них с табельным: ${r.tabs}`, 'ok');
+    toast(`Список активных загружен: ${r.count} сотрудников, из них с табельным: ${r.tabs}`
+      + (where === 'mem' ? '. Хранилище браузера недоступно: список сохранён до закрытия страницы' : ''), where === 'mem' ? 'wr' : 'ok');
   }
 
   // Компания человека в заявке: 1) колонка «Компания» файла (у кого табельный, это Актогай), 2) название файла
@@ -718,7 +730,8 @@
   }
 
   /* ---------- каркас страницы и события ---------- */
-  function init() {
+  async function init() {
+    await loadBig();
     $('#rsApp').innerHTML = `
       <div class="rs-info" id="rsInfo"></div>
       <div class="rs-stats" id="rsStats"></div>
@@ -824,19 +837,11 @@
 
     // «Главная» в другой вкладке загрузила новые файлы / справочник изменили в другой вкладке
     addEventListener('storage', (e) => {
-      if (e.key === SNAP_KEY) { snap = load(SNAP_KEY, null); copied = loadCopied(); refresh(); }
-      else if (e.key === COPIED_KEY) { copied = loadCopied(); refresh(); }
-      else if (e.key === ACT_KEY) {
-        active = load(ACT_KEY, null);
-        oldActive = !!(active && active.data && active.data.v !== Core.ACTIVE_V); if (oldActive) active = null;
-        actIdx = active && active.data ? Core.createActiveIndex(active.data) : null; nameCo.clear(); refresh();
-      }
+      if (e.key === COPIED_KEY) { copied = loadCopied(); refresh(); }
       else if (e.key === PICK_KEY) { picks = load(PICK_KEY, {}) || {}; refresh(); }
-      else if (e.key === MASTER_KEY) {
-        master = sane(load(MASTER_KEY, []));
-        refresh();
-      }
     });
+    // большие данные изменили в другой вкладке (big-store.js сообщает через BroadcastChannel)
+    Big.onChange((key) => { if ([SNAP_KEY, ACT_KEY, MASTER_KEY].includes(key)) loadBig(key).then(refresh); });
     refresh();
   }
 
