@@ -1,5 +1,5 @@
 // counter.js
-import { resolveLocation, isLunchbox, getLocationKeys } from './classifier.js?v=2';
+import { resolveLocation, isLunchbox, getLocationKeys } from './classifier.js?v=3';
 
 export function getCategories() {
   return [...getLocationKeys(), 'UNKNOWN'];

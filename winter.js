@@ -21,8 +21,7 @@
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* без памяти тоже работает */ } },
   };
-  const plain = R.classList.contains('plain');   // простой стиль: эффекты выключены, кнопки ❄ нет (plain.css)
-  let on = plain ? false : store.get('winter') ? store.get('winter') === 'on' : !reduce;
+  let on = store.get('winter') ? store.get('winter') === 'on' : !reduce;
   R.classList.toggle('winter-off', !on);
 
   /* ---------- холст со снегом ---------- */
