@@ -6,7 +6,7 @@
      • иначе компания из колонки «Компания / Company» файла (её читает excel-parser.js);
      • если в файле компании нет, вкладка «Для WFM» возьмёт её из названия файла.
    Вкладка «Для WFM» читает всё это отсюда. script.js не изменяется. */
-import { parseWorkbook } from './excel-parser.js';
+import { parseWorkbook } from './excel-parser.js?v=2';
 
 const SNAP_KEY = 'roster-snapshot-v1';
 const TAB_COMPANY = 'KAZ MINERALS AKTOGAY';   // у кого в заявке табельный номер, тот работает здесь
