@@ -1,5 +1,5 @@
-import { parseWorkbook } from './excel-parser.js?v=3';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=3';
+import { parseWorkbook } from './excel-parser.js?v=4';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=4';
 
 
 

@@ -57,6 +57,8 @@
     for (let i = F.length - 1; i >= 0 && base.length > n; i--) if (!F[i].temp) { F.splice(i, 1); base.pop(); }
   }
   function tick(t) {
+    // не чаще 30 кадров в секунду: на глаз так же плавно, а процессор и видеокарта нагружены вдвое меньше
+    if (t - last < 32) { raf = requestAnimationFrame(tick); return; }
     const dt = Math.min(2.5, (t - last) / 16.7 || 1); last = t;
     g.clearRect(0, 0, W, H);
     let bw = 0;

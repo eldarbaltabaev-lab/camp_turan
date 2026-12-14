@@ -215,3 +215,8 @@ html[data-theme="light"] .wf-copied { background: rgba(15, 118, 110, .12); }
 .rs-note2 { margin: 10px 0 0; padding: 9px 12px; border: 1px solid var(--border-soft); border-left: 3px solid var(--accent-2); border-radius: 10px; background: var(--gradient-soft); font-size: 13px; line-height: 1.45; }
 .rs-sugline { display: flex; flex-wrap: wrap; gap: 6px; }
 .wf-hint b { color: var(--warning); font-weight: 700; }
+
+/* Быстродействие: браузер не рисует и не раскладывает блоки за пределами экрана,
+   пока до них не докрутили (на тысячах людей страница открывается в разы быстрее). */
+.rs-group { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+.rs-showall { display: block; margin: 10px auto 12px; }

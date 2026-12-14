@@ -41,6 +41,10 @@
   let picks = load(PICK_KEY, {});
   if (!picks || typeof picks !== 'object') picks = {};
   let wfm = null;
+  // Быстродействие: в блоке сначала показываются первые ROWS_LIM строк, остальные — по кнопке «Показать всех».
+  // Копирование и подсчёты работают со всеми людьми. Раскрытые блоки помнятся в opened, пока страница открыта.
+  const ROWS_LIM = 30, opened = new Set();
+  const moreBtn = (key, total) => `<button type="button" class="rs-mini rs-showall" data-act="showall" data-key="${esc(key)}">Показать всех: ещё ${total - ROWS_LIM}</button>`;
   const view = { tab: 'wfm', period: 'day', filter: 'all', q: '', bq: '', wco: '', wad: '', wsh: '', wonly: false };
 
   function saveMaster() {
@@ -251,13 +255,14 @@
         if (view.filter !== 'all' && c.st !== view.filter) return;
         if (q && !norm(`${raw} ${c.name || ''} ${(c.names || []).join(' ')} ${g.loc} ${g.addr}`).includes(q)) return;
         if (c.st === 'none' || c.st === 'amb') miss++;
-        items.push(rowHtml(raw, c));
+        items.push([raw, c]);
       });
       if (!items.length) return;
       shown += items.length;
+      const gk = `l${night ? 'n' : 'd'}|${g.loc}|${g.addr}`, all = opened.has(gk);
       html += `<section class="rs-group"><header class="rs-gh"><div class="rs-gt"><b>${esc(g.loc)}</b><span class="rs-addr">${esc(g.addr)}</span></div>
         <span class="rs-gc">${items.length} ${plural(items.length, 'человек', 'человека', 'человек')}${miss ? ` · <em>${miss} нет в списке</em>` : ''}</span></header>
-        <ul class="rs-rows">${items.join('')}</ul></section>`;
+        <ul class="rs-rows">${(all ? items : items.slice(0, ROWS_LIM)).map(([raw, c]) => rowHtml(raw, c)).join('')}</ul>${items.length > ROWS_LIM && !all ? moreBtn(gk, items.length) : ''}</section>`;
     });
     box.innerHTML = html || `<div class="rs-empty"><div class="rs-eic">🔎</div><b>Ничего не найдено</b><p>Измените поиск или сбросьте фильтр: нажмите «Всего записей».</p></div>`;
   }
@@ -687,7 +692,7 @@
 
     $('#rsWfm').innerHTML = w.blocks.length ? w.blocks.map((b) => `<section class="rs-group wf-block${b.copied ? ' wf-done' : ''}"><header class="rs-gh"><div class="rs-gt"><b>${esc(b.label)}</b></div>
         <span class="rs-gc">${b.people.length} ${plural(b.people.length, 'человек', 'человека', 'человек')}${b.people.length - b.ready ? ` · <em>${b.people.length - b.ready} требуют внимания</em>` : ''}</span></header>
-        <div class="rs-bkwrap"><table class="wf-tb"><tbody>${b.people.map((p) => `<tr class="${p.st === 'ok' ? 'ok' : 'bad'}"><td class="nm">${esc(p.name)}</td><td class="one">1</td><td class="cc">${p.st === 'ok' ? esc(p.code) : '—'}</td><td class="stc">${wfStatus(p)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="rs-bkwrap"><table class="wf-tb"><tbody>${(opened.has('w' + b.ck) ? b.people : b.people.slice(0, ROWS_LIM)).map((p) => `<tr class="${p.st === 'ok' ? 'ok' : 'bad'}"><td class="nm">${esc(p.name)}</td><td class="one">1</td><td class="cc">${p.st === 'ok' ? esc(p.code) : '—'}</td><td class="stc">${wfStatus(p)}</td></tr>`).join('')}</tbody></table>${b.people.length > ROWS_LIM && !opened.has('w' + b.ck) ? moreBtn('w' + b.ck, b.people.length) : ''}</div>
         <footer class="wf-foot"><button type="button" class="rs-btn rs-primary" data-act="wcopy" data-ck="${esc(b.ck)}"${b.ready ? '' : ' disabled'}>📋 Копировать для WFM (${b.ready})</button>
           ${b.copied ? `<span class="wf-copied">✓ Уже копировали в ${esc(fmtTime(b.copiedAt))}</span>` : ''}
           ${b.people.length - b.ready ? `<span class="wf-skip">В копирование не войдут: ${b.people.length - b.ready}</span>` : ''}</footer></section>`).join('')
@@ -777,6 +782,10 @@
     file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) (isActiveFile(f) ? importActive(f) : importFile(f)); });
     const actFile = $('#rsActFile');
     actFile.addEventListener('change', () => { const f = actFile.files[0]; actFile.value = ''; if (f) importActive(f); });
+    $('#rsApp').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act="showall"]'); if (!b) return;
+      e.stopPropagation(); opened.add(b.dataset.key); refresh();
+    }, true);
     const pane = $('#rsPaneWfm');
     pane.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;

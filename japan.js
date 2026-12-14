@@ -106,6 +106,7 @@
     for (let i = P.length - 1; i >= 0 && base.length > n; i--) if (!P[i].temp) { P.splice(i, 1); base.pop(); }
   }
   function tick(t) {
+    if (t - last < 32) { raf = requestAnimationFrame(tick); return; }   // не чаще 30 кадров в секунду
     const dt = Math.min(2.5, (t - last) / 16.7 || 1); last = t;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     let gw = 0;
