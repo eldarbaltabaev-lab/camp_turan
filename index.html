@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Главная</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="winter.css" />
-  <link rel="stylesheet" href="japan.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="winter.css?v=2" />
+  <link rel="stylesheet" href="japan.css?v=2" />
+  <link rel="stylesheet" href="plain.css?v=2" />
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
@@ -14,6 +15,8 @@
       var theme = localStorage.getItem('site-theme') || 'dark';
       // Применяем её к самому первому тегу <html>
       document.documentElement.setAttribute('data-theme', theme);
+      // простой стиль без украшений (plain.css); вернуть эффекты: localStorage.setItem('plain','off')
+      try { if (localStorage.getItem('plain') !== 'off') document.documentElement.classList.add('plain', 'winter-off', 'jp-off'); } catch (e) {}
       try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
       // Отключаем анимацию переходов при загрузке, чтобы не было плавного "перекрашивания"
       document.documentElement.classList.add('no-transition');
@@ -47,6 +50,7 @@
     <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)">📥 Экспорт в Excel</button>
     <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы">☀️ Печать День</button>
     <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы">🌙 Печать Ночь</button>
+    <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden>🧹 Завершить сеанс</button>
   </div>
   <main class="container">
     <h1>Подсчёт сотрудников по локациям</h1>
@@ -78,10 +82,11 @@
     <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js"></script>
+  <script src="settings.js?v=2"></script>
+  <script src="big-store.js?v=2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js"></script>
-    <script type="module" src="export.js"></script>
+    <script src="print.js?v=2"></script>
+    <script type="module" src="export.js?v=2"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -90,11 +95,10 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js"></script>
-<script src="big-store.js"></script>
-<script type="module" src="roster-sync.js"></script>
-  <script src="winter.js"></script>
-  <script src="japan.js"></script>
+  <script type="module" src="script.js?v=2"></script>
+<script type="module" src="roster-sync.js?v=2"></script>
+  <script src="winter.js?v=2"></script>
+  <script src="japan.js?v=2"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle">❄️ Что нового</span>

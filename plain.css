@@ -1,0 +1,53 @@
+/* plain.css · простой стиль без украшений. Подключается последним на всех страницах.
+   Действует, пока у <html> есть класс plain (его ставит скрипт в <head>).
+   Убирает: снег, сакуру, фонарики, Фудзи, гирлянду, звёзды и сияние на фоне,
+   свечения, тени, анимации, «прыжки» кнопок, градиенты; шрифт — обычный системный. */
+html.plain *, html.plain *::before, html.plain *::after {
+  animation: none !important; transition: none !important; text-shadow: none !important;
+}
+html.plain body, html.plain button, html.plain input, html.plain select, html.plain textarea,
+html.plain h1, html.plain h2, html.plain h3, html.plain .print-btn, html.plain .dropzone-inner strong,
+html.plain .whats-new-title, html.plain .ny-chip, html.plain kbd, html.plain .dz-pct {
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif !important;
+}
+/* декорации */
+html.plain #snow, html.plain #sakura, html.plain .garland, html.plain .snowbank, html.plain .spark,
+html.plain .jp-fuji, html.plain .jp-lanterns, html.plain .jp-k, html.plain .water, html.plain .ny-chip,
+html.plain #winterToggle, html.plain #japanToggle,
+html.plain body::before, html.plain body::after, html.plain header::after,
+html.plain h1::before, html.plain .dropzone-inner::before { display: none !important; }
+/* фон — ровный цвет */
+html.plain body { background: #11151c !important; }
+html.plain[data-theme="light"] body { background: #f3f4f6 !important; }
+/* заголовок без градиентного текста */
+html.plain h1 { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text) !important; }
+/* без свечений, теней и размытий */
+html.plain *:not(input):not(select):not(textarea) { box-shadow: none !important; }
+html.plain * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.plain .dropzone-inner *, html.plain h1 * { filter: none !important; }
+/* кнопки не прыгают при наведении */
+html.plain *:hover { transform: none !important; }
+/* плавающие кнопки — однотонные */
+html.plain .print-btn { border-radius: 6px !important; padding: 11px 18px !important; border: 1px solid rgba(0,0,0,.25) !important; }
+html.plain .print-btn-export { background: #15803d !important; }
+html.plain .print-btn-day { background: #c2410c !important; }
+html.plain .print-btn-night { background: #3730a3 !important; }
+html.plain .print-btn-end { background: #475569 !important; }
+html.plain .print-btn:hover { filter: brightness(1.12); }
+/* «Готово» и прочие плашки без украшений */
+html.plain #status::before { display: none !important; }
+/* общие переменные: градиенты → ровный цвет, свечения → нет, шрифт заголовков → системный */
+html.plain, html.plain[data-theme="light"] {
+  --gradient: var(--accent); --gradient-soft: var(--block);
+  --glow: none; --glow-sm: none; --disp: system-ui, 'Segoe UI', Arial, sans-serif;
+}
+html.plain .rs-btn.rs-primary, html.plain .rs-seg button.on { color: #fff !important; background: #2563eb !important; }
+/* «снежные шапки» карточек, дымка на фоне, иконки-снежинки */
+html.plain::after, html.plain .summary::before, html.plain .card::before, html.plain .summary::after,
+html.plain .file-title::before, html.plain .whats-new-header::after, html.plain #results:empty::before,
+html.plain .wn-list li::before, html.plain .nvg a[aria-current="page"]::after { display: none !important; }
+/* без градиентов и «звёзд» на карточках и зоне загрузки */
+html.plain .dropzone, html.plain .card, html.plain .summary, html.plain header, html.plain main,
+html.plain .container, html.plain .rs-gh, html.plain .rs-tile { background-image: none !important; }
+html.plain .card, html.plain .summary { border-radius: 8px !important; }
+html.plain .dropzone { border-radius: 8px !important; }
