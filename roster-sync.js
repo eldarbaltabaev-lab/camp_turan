@@ -1,5 +1,5 @@
 /* roster-sync.js · подключается на «Главной» (type="module") после script.js.
-   Как только файлы обработаны (в строке статуса появляется «Готово…»), сохраняет в память браузера
+   Как только файлы обработаны (в строке статуса появляется «Готово…»), сохраняет в хранилище браузера (IndexedDB, см. big-store.js)
    тот же список, что собирает экспорт: локация, адресатор, сотрудники (День и Ночь отдельно).
    Для каждого сотрудника сохраняется ещё компания и файл, из которого он взят:
      • в заявке вместо имени табельный номер → KAZ MINERALS AKTOGAY;
@@ -51,11 +51,9 @@ function buildSnapshot(files) {
 function save() {
   const files = window.importedFiles || [];
   if (!files.length) return;
-  try {
-    localStorage.setItem(SNAP_KEY, JSON.stringify(buildSnapshot(files)));
-  } catch (e) {
-    console.warn('roster-sync: не удалось сохранить список', e);
-  }
+  // в IndexedDB через big-store.js (localStorage для такого списка мал)
+  window.BigStore.set(SNAP_KEY, buildSnapshot(files))
+    .then((w) => { if (w === 'mem') console.warn('roster-sync: хранилище недоступно, список не дойдёт до вкладки «Имена»'); });
 }
 
 const status = document.getElementById('status');
