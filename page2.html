@@ -4,20 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Настройки</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <link rel="stylesheet" href="winter.css?v=7" />
-  <link rel="stylesheet" href="paper.css?v=7" />
-  <script src="icons.js?v=7"></script>
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="winter.css?v=8" />
+  <link rel="stylesheet" href="paper.css?v=8" />
+  <link rel="stylesheet" href="aurora.css?v=8" />
+  <script src="icons.js?v=8"></script>
   <script>
     (function() {
       // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
-      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
+      // оформление: aurora (по умолчанию) · paper · neon — выбирается в «Настройках», ключ site-style
+      var style = 'aurora';
+      try { style = localStorage.getItem('site-style') || 'aurora'; if (style === 'aurora' && !localStorage.getItem('aurora-v1')) { localStorage.setItem('site-theme', 'dark'); localStorage.setItem('aurora-v1', '1'); } } catch (e) {}
       // Читаем тему из памяти
       var theme = localStorage.getItem('site-theme') || 'dark';
       // Применяем её к самому первому тегу <html>
       document.documentElement.setAttribute('data-theme', theme);
-      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
-      document.documentElement.classList.add('paper', 'jp-off');
+      // снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('jp-off');
+      if (style !== 'neon') document.documentElement.classList.add('paper');
+      if (style === 'aurora') document.documentElement.classList.add('aurora');
       try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
       // Отключаем анимацию переходов при загрузке, чтобы не было плавного "перекрашивания"
       document.documentElement.classList.add('no-transition');
@@ -52,6 +57,30 @@
   <main class="container">
     <h1>Настройки</h1>
     <p class="muted">Всё сохраняется автоматически в браузере.</p>
+
+    <!-- ==================== ОФОРМЛЕНИЕ ==================== -->
+    <h2>Оформление</h2>
+    <div class="style-pick" id="stylePick" role="radiogroup" aria-label="Оформление сайта">
+      <button type="button" class="style-opt" data-style="aurora" role="radio"><span class="style-sw aurora"></span><b>Аврора</b><small>Стекло, мягкое свечение и градиенты. По умолчанию.</small></button>
+      <button type="button" class="style-opt" data-style="paper" role="radio"><span class="style-sw paper"></span><b>Бумага</b><small>Спокойно и строго, как распечатанный отчёт.</small></button>
+      <button type="button" class="style-opt" data-style="neon" role="radio"><span class="style-sw neon"></span><b>Неон</b><small>Прежний яркий неоновый стиль.</small></button>
+    </div>
+    <script>
+      // выбор оформления: ключ site-style в браузере, классы paper / aurora у <html> (см. скрипт в <head> каждой страницы)
+      (function () {
+        var box = document.getElementById('stylePick'), root = document.documentElement;
+        function cur() { try { return localStorage.getItem('site-style') || 'aurora'; } catch (e) { return 'aurora'; } }
+        function mark() { var c = cur(); box.querySelectorAll('.style-opt').forEach(function (b) { var on = b.dataset.style === c; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
+        box.addEventListener('click', function (e) {
+          var b = e.target.closest('.style-opt'); if (!b) return;
+          var st = b.dataset.style;
+          try { localStorage.setItem('site-style', st); localStorage.setItem('aurora-v1', '1'); } catch (err) {}
+          root.classList.toggle('paper', st !== 'neon'); root.classList.toggle('aurora', st === 'aurora');
+          mark();
+        });
+        mark();
+      })();
+    </script>
 
     <!-- ==================== ПЕЧАТЬ ==================== -->
     <h2>Печать</h2>
@@ -162,12 +191,12 @@
       <button id="resetKeywordsBtn" class="btn btn-secondary">Сбросить все ключевые слова</button>
       <span id="kwMsg" class="muted"></span>
     </div>
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · настройки хранятся в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.3 · настройки хранятся в вашем браузере</footer>
   </main>
 
-  <script src="settings.js?v=7"></script>
+  <script src="settings.js?v=8"></script>
   <script type="module">
-    import { BUILTIN_LOCATION_MAP } from './classifier.js?v=7';
+    import { BUILTIN_LOCATION_MAP } from './classifier.js?v=8';
 
     /* ============================================================
        УТИЛИТЫ
@@ -452,6 +481,6 @@
     renderLunchbox();
   </script>
   
-  <script src="winter.js?v=7"></script>
+  <script src="winter.js?v=8"></script>
 </body>
 </html>

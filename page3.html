@@ -4,19 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Для WFM</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <link rel="stylesheet" href="winter.css?v=7" />
-  <link rel="stylesheet" href="roster.css?v=7" />
-  <link rel="stylesheet" href="paper.css?v=7" />
-  <script src="icons.js?v=7"></script>
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="winter.css?v=8" />
+  <link rel="stylesheet" href="roster.css?v=8" />
+  <link rel="stylesheet" href="paper.css?v=8" />
+  <link rel="stylesheet" href="aurora.css?v=8" />
+  <script src="icons.js?v=8"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
-      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
+      // оформление: aurora (по умолчанию) · paper · neon — выбирается в «Настройках», ключ site-style
+      var style = 'aurora';
+      try { style = localStorage.getItem('site-style') || 'aurora'; if (style === 'aurora' && !localStorage.getItem('aurora-v1')) { localStorage.setItem('site-theme', 'dark'); localStorage.setItem('aurora-v1', '1'); } } catch (e) {}
       var theme = localStorage.getItem('site-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
-      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
-      document.documentElement.classList.add('paper', 'jp-off');
+      // снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('jp-off');
+      if (style !== 'neon') document.documentElement.classList.add('paper');
+      if (style === 'aurora') document.documentElement.classList.add('aurora');
       try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
       document.documentElement.classList.add('no-transition');
       window.addEventListener('DOMContentLoaded', function() {
@@ -51,15 +56,15 @@
 
     <div id="rsApp"></div>
 
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · данные хранятся в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.3 · данные хранятся в вашем браузере</footer>
   </main>
 
   <input type="file" id="rsFile" accept=".xlsx,.xls,.csv" hidden />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <script src="settings.js?v=7"></script>
-  <script src="roster-core.js?v=7"></script>
-  <script src="big-store.js?v=7"></script>
-  <script src="roster.js?v=7"></script>
-  <script src="winter.js?v=7"></script>
+  <script src="settings.js?v=8"></script>
+  <script src="roster-core.js?v=8"></script>
+  <script src="big-store.js?v=8"></script>
+  <script src="roster.js?v=8"></script>
+  <script src="winter.js?v=8"></script>
 </body>
 </html>
