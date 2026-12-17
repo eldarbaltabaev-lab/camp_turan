@@ -15,7 +15,10 @@
   const LIM = 60;
 
   let reports = [], snap = null, active = null, res = null;
-  const view = { day: 'ate', night: 'ate', q: '', more: new Set() };
+  // side — какая часть открыта: «День» или «Ночь» (запоминается; по умолчанию с 20:00 до 06:00 — ночь)
+  const hour = new Date().getHours();
+  let savedSide = null; try { savedSide = localStorage.getItem('ts-side'); } catch (e) { /* нет доступа */ }
+  const view = { side: savedSide === 'day' || savedSide === 'night' ? savedSide : (hour >= 20 || hour < 6 ? 'night' : 'day'), day: 'ate', night: 'ate', q: '', more: new Set() };
 
   /* ---------- уведомление ---------- */
   let toastT = 0;
@@ -60,7 +63,7 @@
   }
 
   /* ---------- вывод ---------- */
-  const mealTotals = (r) => { const c = { breakfast: 0, lunch: 0, dinner: 0 }; r.people.forEach((p) => Object.keys(p.meals).forEach((k) => c[k]++)); return c; };
+  const mealTotals = (r) => { const c = { breakfast: 0, lunch: 0, supper: 0, dinner: 0 }; r.people.forEach((p) => Object.keys(p.meals).forEach((k) => c[k]++)); return c; };
   const reportDate = (r) => { const m = /from\s+(\d+)\/(\d+)\/(\d+)/i.exec(r.period || ''); return m ? `${m[2].padStart(2, '0')}.${m[1].padStart(2, '0')}.${m[3]}` : ''; };
 
   function renderFiles() {
@@ -73,11 +76,15 @@
       const parts = [`${nf(r.people.length)} ${plural(r.people.length, 'человек', 'человека', 'человек')}`];
       if (c.breakfast) parts.push(`завтрак ${nf(c.breakfast)}`);
       if (c.lunch) parts.push(`обед ${nf(c.lunch)}`);
+      if (c.supper) parts.push(`ужин ${nf(c.supper)}`);
       if (c.dinner) parts.push(`ночной обед ${nf(c.dinner)}`);
       return `<li title="${esc(r.fileName)}">${I('file')}<b>${esc(r.canteen || 'Столовая не определена')}</b>${d ? `<span>${d}</span>` : ''}<span>${parts.join(' · ')}</span>
         <button type="button" class="ts-x" data-act="rm" data-name="${esc(r.fileName)}" title="Убрать отчёт" aria-label="Убрать отчёт">${I('x')}</button></li>`;
     }).join('')}</ul>`;
   }
+
+  // доп. колонка для справки: днём — завтрак, ночью — обычный ужин (Dinner)
+  const extraTd = (e) => `<td class="ts-meal">${e ? `${esc(e.time)}<small>${esc(e.canteen || e.point)}</small>` : '<span class="ts-no">—</span>'}</td>`;
 
   function rowHtml(r, kind) {
     const h = r.hits.find((e) => e.p.meals[kind]) || r.hits[0], p = h.p, m = r.meal || p.meals[kind] || null, b = p.meals.breakfast, v = VIA[r.via] || ['', ''];
@@ -88,7 +95,7 @@
       <td>${esc(p.name)}${p.tab ? ` <span class="ts-tab">таб. ${esc(p.tab)}</span>` : ''} ${extra}<small class="ts-via ${v[1]}">${v[0]}</small></td>
       <td>${esc(p.org || '—')}${coDiff ? `<small>в заявке: ${esc(r.co)}</small>` : ''}</td>
       <td class="ts-meal">${m ? `<b>${esc(m.time)}</b><small>${esc(m.canteen || m.point)}</small>` : '<span class="ts-no">нет</span>'}</td>
-      ${kind === 'lunch' ? `<td class="ts-meal">${b ? `${esc(b.time)}<small>${esc(b.canteen || b.point)}</small>` : '<span class="ts-no">—</span>'}</td>` : ''}
+      ${extraTd(kind === 'lunch' ? b : p.meals.supper)}
     </tr>`;
   }
 
@@ -98,7 +105,7 @@
     const needFile = isDay ? !res.index.hasLunch : !res.index.hasDinner;
     let body;
     if (!snap || !snap.groups || !snap.groups.length) body = `<div class="ts-hint">${I('alert')}<div>Нет заявок. Загрузите файлы заявок на «Главной» — люди из них появятся здесь.</div></div>`;
-    else if (needFile) body = `<div class="ts-hint">${I('info')}<div>${isDay ? 'Нет отчёта с обедом (Lunch). Загрузите отчёты городков после обеда.' : 'Нет отчёта с ночным обедом. После ночного обеда загрузите отчёт Турана с колонкой <b>Night Dinner</b>.'}</div></div>`;
+    else if (needFile) body = `<div class="ts-hint">${I('info')}<div>${isDay ? 'Нет отчёта с обедом (Lunch). Загрузите отчёты городков после обеда.' : 'В загруженных отчётах нет колонки <b>Night Dinner</b>. После ночного обеда загрузите отчёт Турана — в нём она есть. Обычный ужин (Dinner) ночным обедом не считается.'}</div></div>`;
     else {
       const q = view.q.trim().toLowerCase();
       let rows = data.rows.filter((r) => view[side] === 'all' || r.ate);
@@ -111,15 +118,15 @@
           </div>
           <button type="button" class="rs-btn" data-act="copy" data-side="${side}"${rows.length ? '' : ' disabled'}>${I('copy')}Скопировать (${nf(rows.length)})</button>
         </div>
-        ${rows.length ? `<div class="rs-bkwrap"><table class="ts-tb"><thead><tr><th>В заявке</th><th>В турникете</th><th>Организация</th><th>${isDay ? 'Обед' : 'Ночной обед'}</th>${isDay ? '<th>Завтрак</th>' : ''}</tr></thead>
+        ${rows.length ? `<div class="rs-bkwrap"><table class="ts-tb"><thead><tr><th>В заявке</th><th>В турникете</th><th>Организация</th><th>${isDay ? 'Обед' : 'Ночной обед'}</th><th>${isDay ? 'Завтрак' : 'Ужин'}</th></tr></thead>
           <tbody>${shown.map((r) => rowHtml(r, kind)).join('')}</tbody></table>
           ${rows.length > shown.length ? `<button type="button" class="rs-mini rs-showall" data-act="more" data-side="${side}">Показать всех: ещё ${nf(rows.length - shown.length)}</button>` : ''}</div>`
           : `<div class="ts-empty">${I('check')}${view[side] === 'ate' ? `Никто из ${isDay ? 'дневных' : 'ночных'} заявок не ${isDay ? 'обедал в столовой' : 'был на ночном обеде'}.` : 'Ничего не найдено.'}</div>`}`;
     }
-    return `<section class="ts-side ${data.ate ? 'has-ate' : ''}">
+    return `<section class="ts-side ${data.ate && !needFile ? 'has-ate' : ''}">
       <div class="ts-sh"><h2>${title}</h2>
         <div class="ts-kpi"><span>В ${isDay ? 'дневных' : 'ночных'} заявках <b>${nf(data.people)}</b></span><span>найдено в турникете <b>${nf(data.found)}</b></span>
-          <span class="${data.ate ? 'bad' : 'good'}">${meal} <b>${nf(data.ate || 0)}</b></span></div></div>
+          <span class="${needFile ? '' : data.ate ? 'bad' : 'good'}">${meal} <b>${needFile ? '—' : nf(data.ate || 0)}</b></span></div></div>
       ${body}</section>`;
   }
 
@@ -134,9 +141,12 @@
           <span class="ts-src">${snapInfo} · ${actInfo}</span></div>
         ${renderFiles()}
       </div>
+      <div class="rs-seg ts-period" role="tablist" aria-label="День или ночь">
+        <button type="button" role="tab" aria-selected="${view.side === 'day'}" class="${view.side === 'day' ? 'on' : ''}" data-act="side" data-side="day">${I('sun')}День <i>${res.index.hasLunch ? nf(res.day.ate) : '—'}</i></button>
+        <button type="button" role="tab" aria-selected="${view.side === 'night'}" class="${view.side === 'night' ? 'on' : ''}" data-act="side" data-side="night">${I('moon')}Ночь <i>${res.index.hasDinner ? nf(res.night.ate) : '—'}</i></button>
+      </div>
       ${reports.length && snap && snap.groups ? `<label class="ts-search">${I('search')}<input type="search" placeholder="Поиск по имени, компании, адресатору" value="${esc(view.q)}" data-act="q"></label>` : ''}
-      ${renderSide('day', 'lunch')}
-      ${renderSide('night', 'dinner')}`;
+      ${view.side === 'day' ? renderSide('day', 'lunch') : renderSide('night', 'dinner')}`;
   }
 
   /* ---------- копирование списка ---------- */
@@ -153,6 +163,7 @@
   /* ---------- события ---------- */
   async function init() {
     [reports, snap, active] = await Promise.all([Big.get(KEY).then((v) => (v && v.reports) || []), Big.get(SNAP_KEY), Big.get(ACT_KEY)]);
+    if (reports.some((r) => r.pv !== 2)) { reports = reports.map(T.upgrade); await Big.set(KEY, { reports }); }
     recompute();
     const file = $('#tsFile');
     file.addEventListener('change', () => { const f = [...file.files]; file.value = ''; if (f.length) importFiles(f); });
@@ -163,6 +174,7 @@
       if (a === 'load') file.click();
       else if (a === 'rm') removeReport(b.dataset.name);
       else if (a === 'clear') { if (confirm('Убрать все загруженные отчёты турникета?')) { reports = []; await Big.del(KEY); recompute(); } }
+      else if (a === 'side') { view.side = b.dataset.side; try { localStorage.setItem('ts-side', view.side); } catch (err) { /* нет доступа */ } render(); }
       else if (a === 'mode') { view[b.dataset.side] = b.dataset.mode; view.more.delete(b.dataset.side); render(); }
       else if (a === 'more') { view.more.add(b.dataset.side); render(); }
       else if (a === 'copy') copySide(b.dataset.side);
@@ -179,7 +191,7 @@
     Big.onChange(async (key) => {
       if (key === SNAP_KEY) snap = await Big.get(SNAP_KEY);
       else if (key === ACT_KEY) active = await Big.get(ACT_KEY);
-      else if (key === KEY) reports = ((await Big.get(KEY)) || {}).reports || [];
+      else if (key === KEY) reports = (((await Big.get(KEY)) || {}).reports || []).map(T.upgrade);
       else return;
       recompute();
     });

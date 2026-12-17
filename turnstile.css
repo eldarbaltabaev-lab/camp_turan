@@ -50,3 +50,6 @@
   .ts-tb td { border: 0; padding: 4px 8px; }
 }
 @media print { .ts-load, .ts-search, .ts-tools { display: none !important; } }
+.ts-period { justify-self: start; }
+.ts-period button { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; font-size: 14px; }
+.ts-period button svg { width: 15px !important; height: 15px !important; }

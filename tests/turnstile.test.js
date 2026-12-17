@@ -31,4 +31,14 @@ assert.strictEqual(res.day.ate, 2);            // обед: Тестов (по �
 assert.strictEqual(res.night.ate, 1);          // ночной обед только у 555001
 assert.strictEqual(res.night.rows.find((x) => x.ate).via, 'tab');
 assert.strictEqual(res.day.rows.find((x) => x.raw === 'Тестов Иван').via, 'name');
+// обычный ужин «Dinner» — не ночной обед
+const r2 = T.parseReport([head.slice(0, 9).concat(['3.Dinner', '']), [1, 'Testov Ivan', 0, 'ТОО Пример', '', '', '', '', '', '19:30', 'Turan Canteen Tripod 1']], 'y.xlsx');
+assert.deepStrictEqual(r2.meals.map((m) => m.kind), ['breakfast', 'lunch', 'supper']);
+assert.strictEqual(T.buildIndex([r2]).hasDinner, false);
+assert.strictEqual(T.check(snap, T.buildIndex([r2]), null).night.ate, 0);
+// отчёт, сохранённый прежней версией (Dinner записан как ночной обед), исправляется при открытии
+const old = { meals: [{ kind: 'dinner', title: 'Dinner' }], people: [{ meals: { dinner: { time: '19:30' } } }] };
+T.upgrade(old);
+assert.strictEqual(old.meals[0].kind, 'supper');
+assert.ok(old.people[0].meals.supper && !old.people[0].meals.dinner);
 console.log('turnstile: все проверки пройдены');
