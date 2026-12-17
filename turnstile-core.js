@@ -18,11 +18,26 @@
   ];
   const canteenOf = (point) => { const c = CANTEENS.find((x) => x.re.test(String(point || ''))); return c ? c.name : ''; };
   const MEAL_RE = [
-    { kind: 'dinner', re: /dinner|supper|ужин|ночн/i },
+    // ночной обед — только колонка с «Night»/«ночн» (Night Dinner); обычный ужин (Dinner) — отдельно, для справки
+    { kind: 'dinner', re: /night|ночн/i },
+    { kind: 'supper', re: /dinner|supper|ужин/i },
     { kind: 'lunch', re: /lunch|обед/i },
     { kind: 'breakfast', re: /breakfast|завтрак/i },
   ];
-  const MEAL_LABEL = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ночной обед' };
+  const MEAL_LABEL = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ночной обед', supper: 'Ужин' };
+  const NIGHT_RE = /night|ночн/i;
+
+  // отчёт, сохранённый версией 3.2.0: там любой «Dinner» считался ночным обедом — переносим обычный ужин в supper
+  function upgrade(r) {
+    if (!r || r.pv === 2) return r;
+    (r.meals || []).forEach((m) => {
+      if (m.kind !== 'dinner' || NIGHT_RE.test(m.title)) return;
+      m.kind = 'supper';
+      (r.people || []).forEach((p) => { if (p.meals.dinner) { p.meals.supper = p.meals.dinner; delete p.meals.dinner; } });
+    });
+    r.pv = 2;
+    return r;
+  }
 
   const str = (v) => String(v ?? '').trim();
   const cleanTab = (v) => { const s = str(v); return /^\d+$/.test(s) && !/^0+$/.test(s) ? s.replace(/^0+/, '') : ''; };
@@ -68,7 +83,7 @@
     }
     if (!people.length) return { error: 'В файле нет строк с сотрудниками.' };
     const canteens = Object.keys(byCanteen);
-    return { fileName: fileName || '', period, meals: meals.map((m) => ({ kind: m.kind, title: m.title })), people, byCanteen,
+    return { pv: 2, fileName: fileName || '', period, meals: meals.map((m) => ({ kind: m.kind, title: m.title })), people, byCanteen,
       canteen: canteens.length === 1 ? canteens[0] : canteens.join(', ') };
   }
 
@@ -172,6 +187,6 @@
     return res;
   }
 
-  const api = { parseReport, buildIndex, buildBridge, check, nameKeys, canonWord, canteenOf, MEAL_LABEL };
+  const api = { parseReport, buildIndex, buildBridge, check, upgrade, nameKeys, canonWord, canteenOf, MEAL_LABEL };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TurnstileCore = api;
 })(typeof self !== 'undefined' ? self : this);
