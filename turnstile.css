@@ -1,0 +1,52 @@
+/* turnstile.css · вкладка «Турникет» (page4.html). Общие кнопки и уведомления — roster.css, оформление — paper.css */
+#tsApp { display: grid; gap: 18px; }
+#tsApp svg { width: 16px; height: 16px; flex: none; vertical-align: -3px; }
+#tsApp .rs-btn svg { margin-right: 6px; }
+
+.ts-load { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--border-soft); border-radius: var(--r-card, 14px); background: var(--card); }
+.ts-lt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ts-src { color: var(--muted); font-size: 13px; }
+.ts-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ts-files li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; }
+.ts-files li span { color: var(--muted); }
+.ts-x { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: none; }
+.ts-x:hover { color: var(--shu, #ef4444); background: var(--gradient-soft); transform: none; }
+.ts-x svg { width: 14px !important; height: 14px !important; }
+
+.ts-hint { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--gradient-soft); font-size: 14px; line-height: 1.5; }
+.ts-hint svg { margin-top: 2px; color: var(--accent); }
+.ts-empty { display: flex; gap: 8px; align-items: center; padding: 14px; color: var(--teal); font-weight: 600; }
+
+.ts-search { display: flex; align-items: center; gap: 8px; max-width: 420px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted); }
+.ts-search input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; box-shadow: none; }
+
+.ts-side { padding: 16px 18px; border: 1px solid var(--border-soft); border-radius: var(--r-card, 14px); background: var(--card); }
+.ts-side.has-ate { border-left: 4px solid var(--shu, #ef4444); }
+.ts-sh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; margin-bottom: 12px; }
+.ts-sh h2 { margin: 0; font-size: 18px; }
+.ts-kpi { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 13px; }
+.ts-kpi b { color: var(--text); font-size: 15px; }
+.ts-kpi .bad b { color: var(--shu, #ef4444); }
+.ts-kpi .good b { color: var(--teal); }
+.ts-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+
+.ts-tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ts-tb th { position: sticky; top: 0; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; text-align: left; white-space: nowrap; }
+.ts-tb td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+.ts-tb small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.ts-tb tr.ate td:first-child { box-shadow: inset 3px 0 var(--shu, #ef4444); }
+.ts-tb tbody tr:hover td { background: var(--gradient-soft); }
+.ts-meal { white-space: nowrap; }
+.ts-tab { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.ts-no { color: var(--muted); }
+.ts-more { padding: 1px 6px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 11px; cursor: help; }
+.ts-via.ok { color: var(--teal) !important; }
+.ts-via.warn { color: var(--warning) !important; }
+#tsApp .rs-showall { margin: 10px auto 0; display: block; }
+
+@media (max-width: 720px) {
+  .ts-tb thead { display: none; }
+  .ts-tb tr { display: grid; grid-template-columns: 1fr 1fr; padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+  .ts-tb td { border: 0; padding: 4px 8px; }
+}
+@media print { .ts-load, .ts-search, .ts-tools { display: none !important; } }

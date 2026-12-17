@@ -11,6 +11,7 @@
   const SNAP_KEY = 'roster-snapshot-v1', MASTER_KEY = 'roster-master-v1', ACT_KEY = 'roster-active-v1', PICK_KEY = 'roster-pick-v1';
 
   const $ = (s, r = document) => r.querySelector(s);
+  const I = (n) => (window.Icon ? Icon(n) : '');   // иконка из icons.js
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) ? b : c; };
   const load = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
@@ -211,20 +212,20 @@
   function renderToolbar() {
     const bulk = $('#rsBulk'), n = stats.names.size;
     bulk.hidden = !n;
-    bulk.textContent = `➕ Добавить ненайденных (${n})`;
+    bulk.innerHTML = `${I('plus')}Добавить ненайденных (${n})`;
     bulk.title = stats.ids ? `Только имена. Ещё ${stats.ids} табельных без имени добавьте вручную` : 'Добавить в справочник все ненайденные имена как правильные';
     $('#rsXls').disabled = !(snap && snap.groups && snap.groups.length);
     document.querySelectorAll('#rsSeg button').forEach((b) => {
       const p = b.dataset.p, st = stats[p];
       b.classList.toggle('on', view.period === p);
-      b.querySelector('i').textContent = st.n ? `${st.n}${st.miss ? ' · ' + st.miss + '⚠' : ''}` : '';
+      b.querySelector('i').innerHTML = st.n ? `${st.n}${st.miss ? ' · ' + st.miss + I('alert') : ''}` : '';
     });
     document.querySelectorAll('#rsTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === view.tab));
     $('#rsPaneList').hidden = view.tab !== 'list';
     $('#rsPaneBook').hidden = view.tab !== 'book';
     $('#rsPaneWfm').hidden = view.tab !== 'wfm';
     $('#rsStats').style.display = view.tab === 'wfm' ? 'none' : '';   // счётчики относятся к вкладке «Список»
-    $('#rsCntWfm').textContent = active && Core.isFresh(active.ts) ? '' : '⚠';
+    $('#rsCntWfm').innerHTML = active && Core.isFresh(active.ts) ? '' : I('alert');
   }
 
   /* ---------- список ---------- */
@@ -235,13 +236,13 @@
     if (c.st === 'amb') return `<li class="rs-row st-amb"><span class="rs-raw">${R}</span><span class="rs-chip amb">Тёзки или несколько совпадений</span><div class="rs-sugline">${c.recs.map((r) => `<button type="button" class="rs-mini" data-act="pickrec" data-raw="${R}" data-rec="${esc(r.id)}" title="Запомнить, что такое написание в заявке относится к нему">Это: ${esc(r.name)} · ${esc(r.company || 'без компании')}</button>`).join('')}</div></li>`;
     const label = isDigits(raw) ? 'ID не найден' : 'Нет в списке';
     const sug = c.sug ? `<button type="button" class="rs-mini sug" data-act="sug" data-raw="${R}" data-rec="${esc(c.sug.id)}" title="То же имя в другом порядке слов">Похоже: ${esc(c.sug.name)} · принять</button>` : '';
-    return `<li class="rs-row st-none"><span class="rs-raw">${R}</span><span class="rs-chip none">${label}</span>${sug}<button type="button" class="rs-mini" data-act="add" data-raw="${R}">＋ В список</button></li>`;
+    return `<li class="rs-row st-none"><span class="rs-raw">${R}</span><span class="rs-chip none">${label}</span>${sug}<button type="button" class="rs-mini" data-act="add" data-raw="${R}">${I('plus')}В список</button></li>`;
   }
 
   function renderRows() {
     const box = $('#rsRows');
     if (!snap || !snap.groups || !snap.groups.length) {
-      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">🗂️</div><b>Пока нечего показывать</b><p>Загрузите файлы на «Главной». Как только они обработаются, список появится здесь автоматически.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
+      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нечего показывать</b><p>Загрузите файлы на «Главной». Как только они обработаются, список появится здесь автоматически.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
       return;
     }
     const q = norm(view.q), night = view.period === 'night';
@@ -264,7 +265,7 @@
         <span class="rs-gc">${items.length} ${plural(items.length, 'человек', 'человека', 'человек')}${miss ? ` · <em>${miss} нет в списке</em>` : ''}</span></header>
         <ul class="rs-rows">${(all ? items : items.slice(0, ROWS_LIM)).map(([raw, c]) => rowHtml(raw, c)).join('')}</ul>${items.length > ROWS_LIM && !all ? moreBtn(gk, items.length) : ''}</section>`;
     });
-    box.innerHTML = html || `<div class="rs-empty"><div class="rs-eic">🔎</div><b>Ничего не найдено</b><p>Измените поиск или сбросьте фильтр: нажмите «Всего записей».</p></div>`;
+    box.innerHTML = html || `<div class="rs-empty"><div class="rs-eic">${I('search')}</div><b>Ничего не найдено</b><p>Измените поиск или сбросьте фильтр: нажмите «Всего записей».</p></div>`;
   }
 
   /* ---------- справочник ---------- */
@@ -272,13 +273,13 @@
     const q = norm(view.bq), box = $('#rsBookRows');
     const list = master.map((r, i) => [r, i]).filter(([r]) => !q || norm(r.name + ' ' + r.keys.join(' ')).includes(q));
     if (!master.length) {
-      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">📚</div><b>Справочник пуст</b><p>Загрузите таблицу с правильными именами или добавьте имя вручную. Ненайденных из файлов можно добавить прямо на вкладке «Список».</p></div>`;
+      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('book')}</div><b>Справочник пуст</b><p>Загрузите таблицу с правильными именами или добавьте имя вручную. Ненайденных из файлов можно добавить прямо на вкладке «Список».</p></div>`;
       return;
     }
     const LIM = 400, part = list.slice(0, LIM);
     box.innerHTML = `<div class="rs-bkwrap"><table class="rs-bk"><thead><tr><th>№</th><th>Правильное имя</th><th>Компания</th><th>Другие написания и ID</th><th></th></tr></thead><tbody>${
       part.map(([r, i]) => `<tr><td class="n">${i + 1}</td><td><b>${esc(r.name)}</b></td><td class="co">${r.company ? esc(r.company) : '<span class="rs-miss">не указана</span>'}</td><td>${r.keys.map((k) => `<span class="rs-key">${esc(k)}</span>`).join('') || '<span class="rs-dash">—</span>'}</td>
-        <td class="act"><button type="button" class="rs-mini" data-act="edit" data-id="${esc(r.id)}" title="Изменить">✎</button><button type="button" class="rs-mini del" data-act="del" data-id="${esc(r.id)}" title="Удалить">✕</button></td></tr>`).join('')
+        <td class="act"><button type="button" class="rs-mini" data-act="edit" data-id="${esc(r.id)}" title="Изменить">${I('pencil')}</button><button type="button" class="rs-mini del" data-act="del" data-id="${esc(r.id)}" title="Удалить">${I('trash')}</button></td></tr>`).join('')
     }</tbody></table></div>${list.length > LIM ? `<p class="rs-more">Показаны первые ${LIM} из ${list.length}. Уточните поиск.</p>` : ''}${!list.length ? '<p class="rs-more">Ничего не найдено.</p>' : ''}`;
   }
 
@@ -650,7 +651,7 @@
     if (p.tabWarn) notes.push(`<b>по табельному в списке: ${esc(p.tabName)}</b>`);
     if (p.viaList === 'name') notes.push('имя и компания из файла проверены по списку активных');
     if (p.coSrc && p.coSrc !== 'master' && p.coSrc !== 'tab') notes.push(`компания ${SRC[p.coSrc]}`);
-    const add = (p.viaList && !isDigits(p.raw)) ? `<button type="button" class="rs-mini" data-act="add" data-raw="${esc(p.raw)}">＋ В список</button>` : '';
+    const add = (p.viaList && !isDigits(p.raw)) ? `<button type="button" class="rs-mini" data-act="add" data-raw="${esc(p.raw)}">${I('plus')}В список</button>` : '';
     const nt = notes.length ? hint(notes.join(' · ')) : '';
     switch (p.st) {
       case 'ok': return `${sel}${nt}${add}`;
@@ -660,7 +661,7 @@
       case 'nocompany': return `<span class="rs-chip none">Нет компании</span>${cands ? `<div class="wf-cands"><span>В списке он в:</span>${cands}</div>` : ''}<button type="button" class="rs-mini" data-act="setco" data-id="${id}">Указать</button>`;
       case 'noactive': return '<span class="rs-chip none">Нет списка активных</span>';
       case 'amb': return `<span class="rs-chip amb">Тёзки: чей это?</span><div class="wf-cands">${p.amb.map((r) => `<button type="button" class="rs-mini" data-act="pickrec" data-raw="${esc(p.raw)}" data-rec="${esc(r.id)}" title="Запомнить, что такое написание в заявке относится к нему">Это: ${esc(r.name)} · ${esc(r.company || 'без компании')}</button>`).join('')}</div>`;
-      default: return `<span class="rs-chip none">Нет в справочнике</span><button type="button" class="rs-mini" data-act="add" data-raw="${esc(p.raw)}">＋ В список</button>${p.fco ? hint(`компания ${SRC[p.fsrc] || ''}: ${esc(p.fco)}`) : ''}`;
+      default: return `<span class="rs-chip none">Нет в справочнике</span><button type="button" class="rs-mini" data-act="add" data-raw="${esc(p.raw)}">${I('plus')}В список</button>${p.fco ? hint(`компания ${SRC[p.fsrc] || ''}: ${esc(p.fco)}`) : ''}`;
     }
   }
 
@@ -670,12 +671,12 @@
     $('#rsActCard').innerHTML = `<div class="wf-act${fresh ? '' : ' stale'}">
         <div class="wf-al"><div class="wf-at">Список активных сотрудников <span class="wf-night">Обновлять каждую ночь!</span></div>
           <div class="wf-ai">${active ? `Загружен ${esc(fmtTs(active.ts))} · сотрудников: <b>${actIdx.size}</b> · файл ${esc(active.file || '')}` : (oldActive ? 'Список сохранён в старом формате: загрузите его заново, теперь ищем ещё и по табельному' : 'Не загружен: кост-коды берутся из него')}</div></div>
-        <button type="button" class="rs-btn rs-primary" data-act="actload">📂 ${active ? 'Обновить список' : 'Загрузить список'}</button></div>
-      ${fresh ? '' : `<div class="wf-warn">⚠ ${active ? `Список не обновлён этой ночью (загружен ${esc(fmtTs(active.ts))}). Загрузите свежий файл, иначе новые сотрудники не найдутся.` : 'Загрузите список активных сотрудников, иначе кост-коды взять неоткуда.'}</div>`}`;
+        <button type="button" class="rs-btn rs-primary" data-act="actload">${I('folder')}${active ? 'Обновить список' : 'Загрузить список'}</button></div>
+      ${fresh ? '' : `<div class="wf-warn">${I('alert')}${active ? `Список не обновлён этой ночью (загружен ${esc(fmtTs(active.ts))}). Загрузите свежий файл, иначе новые сотрудники не найдутся.` : 'Загрузите список активных сотрудников, иначе кост-коды взять неоткуда.'}</div>`}`;
 
     if (!snap || !snap.groups || !snap.groups.length) {
       $('#rsWfmBar').innerHTML = '';
-      $('#rsWfm').innerHTML = `<div class="rs-empty"><div class="rs-eic">🗂️</div><b>Пока нет файлов</b><p>Загрузите файлы на «Главной»: люди из них попадут сюда.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
+      $('#rsWfm').innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нет файлов</b><p>Загрузите файлы на «Главной»: люди из них попадут сюда.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
       return;
     }
     const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
@@ -687,16 +688,16 @@
         <label class="wf-fl">Смена<select data-w="wsh">${opt('', 'День и ночь', view.wsh)}${opt('day', 'День', view.wsh)}${opt('night', 'Ночь', view.wsh)}</select></label>
         <label class="rs-ck wf-only"><input type="checkbox" data-w="wonly"${view.wonly ? ' checked' : ''}><span>Только требующие внимания</span></label></div>
       <div class="wf-sum"><span>Людей: <b>${w.total}</b> · готово к копированию: <b class="ok">${w.ready}</b> · требуют внимания: <b class="${w.bad ? 'bad' : ''}">${w.bad}</b></span>
-        <span class="wf-sumb"><button type="button" class="rs-btn" data-act="wundo"${last ? '' : ' disabled'} title="${last ? 'Вернуть наверх: ' + esc(undoLabel) : 'Пока нечего возвращать'}">↩ Вернуть последнее${last ? ` (${esc(undoLabel)})` : ''}</button>
-        <button type="button" class="rs-btn" data-act="wcopyall"${w.ready ? '' : ' disabled'}>📋 Копировать всё (${w.ready})</button></span></div>`;
+        <span class="wf-sumb"><button type="button" class="rs-btn" data-act="wundo"${last ? '' : ' disabled'} title="${last ? 'Вернуть наверх: ' + esc(undoLabel) : 'Пока нечего возвращать'}">${I('undo')}Вернуть последнее${last ? ` (${esc(undoLabel)})` : ''}</button>
+        <button type="button" class="rs-btn" data-act="wcopyall"${w.ready ? '' : ' disabled'}>${I('copy')}Копировать всё (${w.ready})</button></span></div>`;
 
     $('#rsWfm').innerHTML = w.blocks.length ? w.blocks.map((b) => `<section class="rs-group wf-block${b.copied ? ' wf-done' : ''}"><header class="rs-gh"><div class="rs-gt"><b>${esc(b.label)}</b></div>
         <span class="rs-gc">${b.people.length} ${plural(b.people.length, 'человек', 'человека', 'человек')}${b.people.length - b.ready ? ` · <em>${b.people.length - b.ready} требуют внимания</em>` : ''}</span></header>
         <div class="rs-bkwrap"><table class="wf-tb"><tbody>${(opened.has('w' + b.ck) ? b.people : b.people.slice(0, ROWS_LIM)).map((p) => `<tr class="${p.st === 'ok' ? 'ok' : 'bad'}"><td class="nm">${esc(p.name)}</td><td class="one">1</td><td class="cc">${p.st === 'ok' ? esc(p.code) : '—'}</td><td class="stc">${wfStatus(p)}</td></tr>`).join('')}</tbody></table>${b.people.length > ROWS_LIM && !opened.has('w' + b.ck) ? moreBtn('w' + b.ck, b.people.length) : ''}</div>
-        <footer class="wf-foot"><button type="button" class="rs-btn rs-primary" data-act="wcopy" data-ck="${esc(b.ck)}"${b.ready ? '' : ' disabled'}>📋 Копировать для WFM (${b.ready})</button>
-          ${b.copied ? `<span class="wf-copied">✓ Уже копировали в ${esc(fmtTime(b.copiedAt))}</span>` : ''}
+        <footer class="wf-foot"><button type="button" class="rs-btn rs-primary" data-act="wcopy" data-ck="${esc(b.ck)}"${b.ready ? '' : ' disabled'}>${I('copy')}Копировать для WFM (${b.ready})</button>
+          ${b.copied ? `<span class="wf-copied">${I('check')}Уже копировали в ${esc(fmtTime(b.copiedAt))}</span>` : ''}
           ${b.people.length - b.ready ? `<span class="wf-skip">В копирование не войдут: ${b.people.length - b.ready}</span>` : ''}</footer></section>`).join('')
-      : `<div class="rs-empty"><div class="rs-eic">🔎</div><b>Ничего не найдено</b><p>Измените фильтры сверху.</p></div>`;
+      : `<div class="rs-empty"><div class="rs-eic">${I('search')}</div><b>Ничего не найдено</b><p>Измените фильтры сверху.</p></div>`;
   }
 
   async function copyLines(lines) {
@@ -747,14 +748,14 @@
       </div>
       <div id="rsPaneList">
         <div class="rs-bar">
-          <button type="button" class="rs-btn rs-primary" id="rsLoad">📂 Загрузить таблицу имён</button>
+          <button type="button" class="rs-btn rs-primary" id="rsLoad">${I('folder')}Загрузить таблицу имён</button>
           <button type="button" class="rs-btn" id="rsBulk" hidden></button>
-          <button type="button" class="rs-btn" id="rsXls">📥 Скачать Excel</button>
+          <button type="button" class="rs-btn" id="rsXls">${I('download')}Скачать Excel</button>
         </div>
         <div class="rs-bar2">
           <div class="rs-seg" id="rsSeg">
-            <button type="button" data-p="day">День <span class="jp-k">昼</span><i></i></button>
-            <button type="button" data-p="night">Ночь <span class="jp-k">夜</span><i></i></button>
+            <button type="button" data-p="day">День<i></i></button>
+            <button type="button" data-p="night">Ночь<i></i></button>
           </div>
           <input type="text" id="rsQ" placeholder="Поиск по имени, локации, адресатору" autocomplete="off">
         </div>
@@ -762,9 +763,9 @@
       </div>
       <div id="rsPaneBook" hidden>
         <div class="rs-bar">
-          <button type="button" class="rs-btn rs-primary" id="rsLoad2">📂 Загрузить таблицу имён</button>
-          <button type="button" class="rs-btn" id="rsAddOne">＋ Добавить имя</button>
-          <button type="button" class="rs-btn" id="rsDown">💾 Скачать справочник</button>
+          <button type="button" class="rs-btn rs-primary" id="rsLoad2">${I('folder')}Загрузить таблицу имён</button>
+          <button type="button" class="rs-btn" id="rsAddOne">${I('plus')}Добавить имя</button>
+          <button type="button" class="rs-btn" id="rsDown">${I('save')}Скачать справочник</button>
           <button type="button" class="rs-btn rs-danger" id="rsClear">Очистить</button>
         </div>
         <div class="rs-bar2"><input type="text" id="rsBQ" placeholder="Поиск по справочнику" autocomplete="off"></div>

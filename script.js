@@ -1,5 +1,5 @@
-import { parseWorkbook } from './excel-parser.js?v=4';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=4';
+import { parseWorkbook } from './excel-parser.js?v=6';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=6';
 
 
 
@@ -114,7 +114,13 @@ window.importedTs = 0;            // время загрузки; при вос�
 /* ---------- Сеанс: загруженные файлы хранятся в IndexedDB (big-store.js) до «Завершить сеанс» ---------- */
 const SESSION_KEY = 'main-files-v1';
 const endBtn = document.getElementById('endSession');
-const showEnd = (on) => { if (endBtn) endBtn.hidden = !on; };
+// есть загруженные файлы: видна кнопка «Завершить сеанс», а зона загрузки становится узкой полосой «Добавить файлы»
+const dzLabel = dropzone.querySelector('.dropzone-inner strong');
+const showEnd = (on) => {
+  if (endBtn) endBtn.hidden = !on;
+  dropzone.classList.toggle('compact', !!on);
+  if (dzLabel) dzLabel.textContent = on ? 'Добавить файлы: перетащите сюда или нажмите' : 'Перетащите файлы сюда';
+};
 
 async function saveSession(saved, ts) {
   if (!window.BigStore || !saved.length) return;
@@ -131,10 +137,11 @@ async function restoreSession() {
 }
 
 async function endSession() {
-  if (!confirm('Завершить сеанс? Загруженные файлы и список для вкладки «Имена» будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
+  if (!confirm('Завершить сеанс? Загруженные файлы, список для вкладки «Для WFM» и отчёты турникета будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
   if (window.BigStore) {
     await window.BigStore.del(SESSION_KEY);
     await window.BigStore.del('roster-snapshot-v1');
+    await window.BigStore.del('turnstile-v1'); // отчёты вкладки «Турникет» относятся к тому же дню
   }
   try { localStorage.removeItem('roster-copied-v1'); } catch (e) { /* нет доступа */ }
   window.importedFiles = [];
@@ -197,7 +204,7 @@ async function handleFiles(files, restoreTs) {
     const { sheets } = parseWorkbook(workbook); 
     
     const counted = countWorkbook(sheets);
-    results.push({ fileName: file.name, ...counted });
+    results.push({ fileName: file.name, sheets: sheets.length, ...counted });
   } catch (err) {
     console.error('Ошибка при обработке', file.name, err);
     errors.push({ fileName: file.name, message: err.message });
@@ -212,7 +219,7 @@ async function handleFiles(files, restoreTs) {
   }`;
 
   if (results.length) {
-    renderSummary(sumResults(results), results.length, results);
+    renderSummary(sumResults(results), results.length, results, errors);
   }
 
   renderResults(results, errors);
@@ -248,13 +255,14 @@ function setDropzoneText(mainText, hintText) {
 
 /* ---------- Рендер: итог ---------- */
 
-function renderSummary(sum, fileCount, results) {
+function renderSummary(sum, fileCount, results, errors = []) {
   summaryEl.classList.remove('hidden');
   summaryEl.innerHTML = '';
 
   const h = document.createElement('h2');
-  h.textContent = `Общий итог по ${fileCount} файлам`;
+  h.textContent = `Общий итог по ${fileCount} ${fileCount % 10 === 1 && fileCount % 100 !== 11 ? 'файлу' : 'файлам'}`;
   summaryEl.append(h);
+  summaryEl.append(renderKpis(sum, fileCount, results, errors));
 
   const grid = document.createElement('div');
   grid.className = 'summary-grid';
@@ -267,6 +275,47 @@ function renderSummary(sum, fileCount, results) {
     renderSummaryTable('Ночь', sum.night, nightFiles, { clickable: true, period: 'night' })
   );
   summaryEl.append(grid);
+}
+
+/* Карточки с крупными числами и строка подробностей над таблицами итога */
+const nf = (n) => n.toLocaleString('ru-RU');
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many;
+}
+function renderKpis(sum, fileCount, results, errors) {
+  const people = (c) => Object.entries(c).reduce((a, [k, v]) => (k === 'LBX' ? a : a + (v || 0)), 0);
+  const locCount = (c) => Object.entries(c).filter(([k, v]) => k !== 'LBX' && k !== 'UNKNOWN' && v > 0).length;
+  const day = people(sum.day.counts), night = people(sum.night.counts), all = day + night;
+  const lbxD = sum.day.counts.LBX || 0, lbxN = sum.night.counts.LBX || 0;
+  const unknown = (sum.day.counts.UNKNOWN || 0) + (sum.night.counts.UNKNOWN || 0);
+  const sheets = results.reduce((a, r) => a + (r.sheets || 0), 0);
+  const addrs = new Set(results.flatMap((r) => [r.addressorDay, r.addressorNight]).filter(Boolean).map((a) => a.trim()));
+  let top = null;
+  for (const k of getCategories()) {
+    if (k === 'LBX' || k === 'UNKNOWN') continue;
+    const v = (sum.day.counts[k] || 0) + (sum.night.counts[k] || 0);
+    if (v && (!top || v > top.v)) top = { k, v };
+  }
+  const card = (label, value, note, cls = '') => `<div class="kpi ${cls}"><span class="kpi-l">${label}</span><b class="kpi-v">${nf(value)}</b><small class="kpi-n">${note}</small></div>`;
+  const fact = (icon, html, cls = '') => `<span class="fact ${cls}">${window.Icon ? Icon(icon) : ''}<span>${html}</span></span>`;
+  const box = document.createElement('div');
+  box.className = 'summary-kpis';
+  box.innerHTML = `<div class="kpi-row">
+      ${card('День', day, `${plural(day, 'человек', 'человека', 'человек')} · ${locCount(sum.day.counts)} ${plural(locCount(sum.day.counts), 'локация', 'локации', 'локаций')}`, 'kpi-day')}
+      ${card('Ночь', night, `${plural(night, 'человек', 'человека', 'человек')} · ${locCount(sum.night.counts)} ${plural(locCount(sum.night.counts), 'локация', 'локации', 'локаций')}`, 'kpi-night')}
+      ${card('Всего', all, `день ${pct(day, all)}% · ночь ${pct(night, all)}%, без LBX`, 'kpi-all')}
+      ${card('Ланчбоксы (LBX)', lbxD + lbxN, `день ${nf(lbxD)} · ночь ${nf(lbxN)}`, 'kpi-lbx')}
+    </div>
+    <div class="facts">
+      ${fact('file', `Файлов: <b>${nf(fileCount)}</b>, листов: <b>${nf(sheets)}</b>`)}
+      ${fact('users', `Адресаторов: <b>${nf(addrs.size)}</b>`)}
+      ${top ? fact('target', `Больше всего: <b>${top.k}</b> — ${nf(top.v)} (${pct(top.v, all)}%)`) : ''}
+      ${fact(unknown ? 'alert' : 'check', `Без локации: <b>${nf(unknown)}</b>`, unknown ? 'warn' : 'ok')}
+      ${fact(errors.length ? 'alert' : 'check', `Ошибок в файлах: <b>${nf(errors.length)}</b>`, errors.length ? 'warn' : 'ok')}
+    </div>`;
+  return box;
 }
 
 function countFilesByLocation(results, period) {
@@ -295,9 +344,12 @@ function renderSummaryTable(title, data, fileCounts = {}, opts = {}) {
   if (opts.clickable) table.classList.add('clickable');
 
   const tbody = document.createElement('tbody');
+  const zeros = [];
   for (const key of getCategories()) {
     const value = data.counts[key];
     if (key === 'UNKNOWN' && value === 0) continue;
+    // карточка файла: нулевые локации не занимают строку, а собираются в одну строку «остальные: 0»
+    if (opts.hideZero && !value) { zeros.push(key); continue; }
 
     const filesCount = fileCounts[key] || 0;
     const filesText = filesCount ? `${filesCount} ${pluralFiles(filesCount)}` : '';
@@ -317,6 +369,12 @@ function renderSummaryTable(title, data, fileCounts = {}, opts = {}) {
       tr.addEventListener('click', () => toggleLocationFilter(key, opts.period));
     }
 
+    tbody.append(tr);
+  }
+  if (zeros.length) {
+    const tr = document.createElement('tr');
+    tr.className = 'zero-row';
+    tr.innerHTML = `<td class="key-cell" colspan="2" title="${zeros.join(', ')}">${tbody.children.length ? 'ещё' : 'все'} ${zeros.length} ${zeros.length === 1 ? 'локация' : zeros.length < 5 ? 'локации' : 'локаций'}</td><td class="value-cell">0</td>`;
     tbody.append(tr);
   }
 
@@ -440,29 +498,26 @@ function renderFileCard(r) {
   title.textContent = r.fileName;
   card.append(title);
 
+  // локация и адресатор — одной строкой (раньше было две)
   const loc = document.createElement('div');
   loc.className = 'sheet-loc';
-  loc.textContent = `Локация в файле: ${r.rawLocation ?? '—'}`;
-  card.append(loc);
-
   const addrText = formatAddressor(r.addressorDay, r.addressorNight);
-  if (addrText) {
-    const addr = document.createElement('div');
-    addr.className = 'sheet-loc sheet-addr';
-    addr.textContent = addrText;
-    card.append(addr);
-  }
+  loc.textContent = `Локация в файле: ${r.rawLocation ?? '—'}` + (addrText ? ` · ${addrText}` : '');
+  card.append(loc);
 
   const grid = document.createElement('div');
   grid.className = 'file-grid';
   grid.append(
-    renderSummaryTable('День', r.day),
-    renderSummaryTable('Ночь', r.night)
+    renderSummaryTable(`День · ${sumCounts(r.day)}`, r.day, {}, { hideZero: true }),
+    renderSummaryTable(`Ночь · ${sumCounts(r.night)}`, r.night, {}, { hideZero: true })
   );
   card.append(grid);
 
   return card;
 }
+
+// сумма людей по всем локациям одного периода файла
+function sumCounts(data) { return Object.values(data.counts || {}).reduce((a, v) => a + (Number(v) || 0), 0); }
 
 function formatAddressor(day, night) {
   const d = (day || '').trim();

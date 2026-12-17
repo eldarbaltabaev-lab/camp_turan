@@ -4,17 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Главная</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <link rel="stylesheet" href="winter.css?v=4" />
-  <link rel="stylesheet" href="japan.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="winter.css?v=6" />
+  <link rel="stylesheet" href="paper.css?v=6" />
+  <script src="icons.js?v=6"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
+      // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
+      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
       // Читаем тему из памяти
       var theme = localStorage.getItem('site-theme') || 'dark';
       // Применяем её к самому первому тегу <html>
       document.documentElement.setAttribute('data-theme', theme);
-      try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
+      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('paper', 'jp-off');
+      try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
       // Отключаем анимацию переходов при загрузке, чтобы не было плавного "перекрашивания"
       document.documentElement.classList.add('no-transition');
       // Включаем анимацию обратно, когда страница загрузится
@@ -33,22 +38,17 @@
     <div class="btw">
       <nav class="nvg">
         <a href="index.html">Главная</a>
-        <a href="page2.html">Настройки</a>
         <a href="page3.html">Для WFM</a>
-        <button id="helpBtn" class="whats-new-btn" title="Справка (H)">❓ Справка</button>
-        <button id="whatsNewBtn" class="whats-new-btn" title="Что нового (N)">❄️ Что нового</button>
-          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему">☀️</button>
+        <a href="page4.html">Турникет</a>
+        <a href="page2.html">Настройки</a>
+        <button id="helpBtn" class="whats-new-btn" title="Справка (H)" aria-label="Справка"><i data-icon="help"></i><span class="lbl">Справка</span></button>
+        <button id="whatsNewBtn" class="whats-new-btn" title="Что нового (N)" aria-label="Что нового"><i data-icon="news"></i><span class="lbl">Что нового</span></button>
+          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему"></button>
 
         </span>
       </nav>
     </div>
   </header>
-  <div class="print-buttons">
-    <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)">📥 Экспорт в Excel</button>
-    <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы">☀️ Печать День</button>
-    <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы">🌙 Печать Ночь</button>
-    <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden>🧹 Завершить сеанс</button>
-  </div>
   <main class="container">
     <h1>Подсчёт сотрудников по локациям</h1>
     <p class="muted">
@@ -70,20 +70,28 @@
         <!---<span class="muted gr">или нажмите, чтобы выбрать</span>--->
       </div>
     </div>
-    <p id="status" class="muted"></p>
+    <div class="actions-bar">
+      <p id="status" class="muted"></p>
+      <div class="print-buttons">
+      <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)"><i data-icon="download"></i>Экспорт в Excel</button>
+      <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы"><i data-icon="sun"></i>Печать: день</button>
+      <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы"><i data-icon="moon"></i>Печать: ночь</button>
+      <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden><i data-icon="x"></i>Завершить сеанс</button>
+      </div>
+    </div>
 
     <section id="summary" class="summary hidden"></section>
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=4"></script>
-  <script src="big-store.js?v=4"></script>
+  <script src="settings.js?v=6"></script>
+  <script src="big-store.js?v=6"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=4"></script>
-    <script type="module" src="export.js?v=4"></script>
+    <script src="print.js?v=6"></script>
+    <script type="module" src="export.js?v=6"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -92,105 +100,125 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=4"></script>
-<script type="module" src="roster-sync.js?v=4"></script>
-  <script src="winter.js?v=4"></script>
-  <script src="japan.js?v=4"></script>
+  <script type="module" src="script.js?v=6"></script>
+<script type="module" src="roster-sync.js?v=6"></script>
+  <script src="winter.js?v=6"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
-      <span class="whats-new-title" id="wnTitle">❄️ Что нового</span>
+      <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
       <button id="whatsNewClose" class="whats-new-close" aria-label="Закрыть" title="Закрыть (Esc)">×</button>
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v3.0 · Для WFM</span>
+        <span class="wn-version-tag">v3.2 · Турникет</span>
         <span class="wn-pill">новое</span>
-        <span class="wn-version-date">7 декабря 2026</span>
+        <span class="wn-version-date">17 декабря 2026</span>
       </div>
       <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🏷️</i><div><b>Вкладка «Для WFM»</b><span class="d">Вкладка «Имена» теперь называется так. Внутри три раздела: Список (проверка имён), Справочник и Блоки (копирование для WFM).</span></div></li>
-        <li style="--i:1"><i class="wn-ic">🏢</i><div><b>Компания берётся из заявки</b><span class="d">Читается колонка «Компания / Company» в самом файле, у людей с табельным это KAZ MINERALS AKTOGAY. Если в файле компании нет, сайт определяет её по названию файла, а при ошибке её можно выбрать вручную.</span></div></li>
-        <li style="--i:2"><i class="wn-ic">🔢</i><div><b>Кост-код по табельному</b><span class="d">У кого есть табельный номер, кост-код ищется по нему: так меньше путаницы. Остальные ищутся по «Имя Фамилия + Компания».</span></div></li>
-        <li style="--i:3"><i class="wn-ic">👥</i><div><b>Тёзки</b><span class="d">Люди с одинаковым правильным именем из разных компаний добавляются отдельно. Их различают написания из заявок и компания.</span></div></li>
-        <li style="--i:4"><i class="wn-ic">📋</i><div><b>«Уже копировали»</b><span class="d">После копирования блок отмечается и уходит вниз списка. Кнопка остаётся рабочей, можно скопировать ещё раз.</span></div></li>
-        <li style="--i:5"><i class="wn-ic">↩️</i><div><b>Вернуть последнее</b><span class="d">Кнопка сверху возвращает последний скопированный блок на прежнее место. Её можно нажимать несколько раз подряд.</span></div></li>
-        <li style="--i:6"><i class="wn-ic">📂</i><div><b>Таблица имён: как пришло, правильное, компания</b><span class="d">Три колонки A, B, C распознаются сами и сразу заполняют справочник с написаниями из заявок.</span></div></li>
-        <li style="--i:7"><i class="wn-ic">🔄</i><div><b>Что сделать после обновления</b><span class="d">Загрузите файлы на «Главной» и список активных сотрудников заново: тогда подтянутся компании и табельные номера.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="target"></i><div><b>Вкладка «Турникет»</b><span class="d">Загрузите выгрузки турникета (Meals report by company). Сайт найдёт людей из заявок, которые ели в столовой: днём — обед в любом городке, ночью — ночной обед в ВГ «Туран». Только для справки: на копирование для WFM не влияет.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="search"></i><div><b>Поиск по табельному и имени</b><span class="d">Сначала по табельному номеру, затем по списку активных (латиница ↔ кириллица), затем по имени. Совпадения только по имени помечены «проверьте».</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="layers"></i><div><b>Карточки файлов короче</b><span class="d">Показаны только локации с людьми, остальные свёрнуты в строку «ещё N локаций — 0». У заголовков День и Ночь — сумма. Локация и адресатор в одной строке.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="sliders"></i><div><b>Проще шапка и загрузка</b><span class="d">«Справка» и «Что нового» — иконки с подсказкой. После загрузки файлов зона загрузки становится узкой полосой «Добавить файлы».</span></div></li>
       </ul>
+      <details class="wn-old">
+        <summary>Раньше · v3.1 · Бумага · 14 декабря 2026</summary>
+        <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="palette"></i><div><b>Новое оформление «Бумага»</b><span class="d">Спокойный светлый вид, похожий на распечатанный отчёт. Тёмная тема тоже есть.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="layers"></i><div><b>Общий итог карточками</b><span class="d">Сверху крупные числа: день, ночь, всего, ланчбоксы. Ниже сводка: файлы, листы, адресаторы, самая большая локация, люди без локации и ошибки.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="printer"></i><div><b>Кнопки над итогом</b><span class="d">Экспорт, печать и «Завершить сеанс» теперь в строке над итогом и не закрывают таблицу.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="pen"></i><div><b>Иконки вместо смайликов</b><span class="d">Во всех кнопках и меню понятные линейные иконки.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="save"></i><div><b>Файлы не пропадают</b><span class="d">Загруженные файлы сохраняются при обновлении и переходах. Очистить их можно кнопкой «Завершить сеанс».</span></div></li>
+        <li style="--i:5"><i class="wn-ic" data-icon="zap"></i><div><b>Быстрая вкладка «Для WFM»</b><span class="d">В блоке сначала 30 строк, остальные по кнопке «Показать всех». Копируется всё, как раньше.</span></div></li>
+        <li style="--i:6"><i class="wn-ic" data-icon="snow"></i><div><b>Снег по желанию</b><span class="d">По умолчанию выключен. Кнопка со снежинкой в шапке или клавиша <kbd>W</kbd>.</span></div></li>
+        </ul>
+      </details>
+      <details class="wn-old">
+        <summary>Раньше · v3.0 · Для WFM · 7 декабря 2026</summary>
+        <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="tag"></i><div><b>Вкладка «Для WFM»</b><span class="d">Вкладка «Имена» теперь называется так. Внутри три раздела: Список (проверка имён), Справочник и Блоки (копирование для WFM).</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="building"></i><div><b>Компания берётся из заявки</b><span class="d">Читается колонка «Компания / Company» в самом файле, у людей с табельным это KAZ MINERALS AKTOGAY. Если в файле компании нет, сайт определяет её по названию файла, а при ошибке её можно выбрать вручную.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="hash"></i><div><b>Кост-код по табельному</b><span class="d">У кого есть табельный номер, кост-код ищется по нему: так меньше путаницы. Остальные ищутся по «Имя Фамилия + Компания».</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="users"></i><div><b>Тёзки</b><span class="d">Люди с одинаковым правильным именем из разных компаний добавляются отдельно. Их различают написания из заявок и компания.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="copy"></i><div><b>«Уже копировали»</b><span class="d">После копирования блок отмечается и уходит вниз списка. Кнопка остаётся рабочей, можно скопировать ещё раз.</span></div></li>
+        <li style="--i:5"><i class="wn-ic" data-icon="undo"></i><div><b>Вернуть последнее</b><span class="d">Кнопка сверху возвращает последний скопированный блок на прежнее место. Её можно нажимать несколько раз подряд.</span></div></li>
+        <li style="--i:6"><i class="wn-ic" data-icon="folder"></i><div><b>Таблица имён: как пришло, правильное, компания</b><span class="d">Три колонки A, B, C распознаются сами и сразу заполняют справочник с написаниями из заявок.</span></div></li>
+        <li style="--i:7"><i class="wn-ic" data-icon="refresh"></i><div><b>Что сделать после обновления</b><span class="d">Загрузите файлы на «Главной» и список активных сотрудников заново: тогда подтянутся компании и табельные номера.</span></div></li>
+      </ul>
+      </details>
       <details class="wn-old">
         <summary>Раньше · v2.6 · WFM · 6 декабря 2026</summary>
         <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🏷️</i><div><b>Вкладка «Для WFM»</b><span class="d">Люди собраны в блоки по компаниям: имя, единица, кост-код. Под каждым блоком кнопка «Копировать для WFM».</span></div></li>
-        <li style="--i:1"><i class="wn-ic">🗂️</i><div><b>Список активных сотрудников</b><span class="d">Загружается прямо на вкладке, оттуда берутся кост-коды. Его нужно обновлять каждую ночь, сайт напомнит, если он устарел.</span></div></li>
-        <li style="--i:2"><i class="wn-ic">🔗</i><div><b>Поиск «Имя Фамилия + Компания»</b><span class="d">Порядок слов и разные записи одной компании не мешают. Если кост-кодов несколько, выбираете нужный.</span></div></li>
-        <li style="--i:3"><i class="wn-ic">🏢</i><div><b>Компания в справочнике</b><span class="d">При добавлении человека теперь указывается компания. Сайт подсказывает её из списка активных.</span></div></li>
-        <li style="--i:4"><i class="wn-ic">🎚️</i><div><b>Фильтры</b><span class="d">Сверху можно выбрать компанию, адресатора и смену.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="tag"></i><div><b>Вкладка «Для WFM»</b><span class="d">Люди собраны в блоки по компаниям: имя, единица, кост-код. Под каждым блоком кнопка «Копировать для WFM».</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="layers"></i><div><b>Список активных сотрудников</b><span class="d">Загружается прямо на вкладке, оттуда берутся кост-коды. Его нужно обновлять каждую ночь, сайт напомнит, если он устарел.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="link"></i><div><b>Поиск «Имя Фамилия + Компания»</b><span class="d">Порядок слов и разные записи одной компании не мешают. Если кост-кодов несколько, выбираете нужный.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="building"></i><div><b>Компания в справочнике</b><span class="d">При добавлении человека теперь указывается компания. Сайт подсказывает её из списка активных.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="sliders"></i><div><b>Фильтры</b><span class="d">Сверху можно выбрать компанию, адресатора и смену.</span></div></li>
       </ul>
       </details>
       <details class="wn-old">
         <summary>Раньше · v2.5 · Список имён · 5 декабря 2026</summary>
         <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🗂️</i><div><b>Новая вкладка «Имена»</b><span class="d">После загрузки файлов в ней сразу виден весь список, как в экспорте: локация, адресатор и сотрудники, День и Ночь отдельно.</span></div></li>
-        <li style="--i:1"><i class="wn-ic">🔎</i><div><b>Автозамена имён</b><span class="d">Загрузите таблицу с правильными именами, и точные совпадения заменятся сами. Регистр, «ё/е», лишние пробелы и табельные номера учитываются.</span></div></li>
-        <li style="--i:2"><i class="wn-ic">➕</i><div><b>Кого нет в списке</b><span class="d">Такие имена подсвечены. Их можно добавить в общий справочник по одному или всех сразу.</span></div></li>
-        <li style="--i:3"><i class="wn-ic">📚</i><div><b>Справочник</b><span class="d">Хранится в браузере. Его можно править, скачать в Excel и загрузить на другом компьютере.</span></div></li>
-        <li style="--i:4"><i class="wn-ic">📥</i><div><b>Выгрузка с правильными именами</b><span class="d">Тот же вид, что у экспорта. Ненайденные имена в файле выделены красным.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="layers"></i><div><b>Новая вкладка «Имена»</b><span class="d">После загрузки файлов в ней сразу виден весь список, как в экспорте: локация, адресатор и сотрудники, День и Ночь отдельно.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="search"></i><div><b>Автозамена имён</b><span class="d">Загрузите таблицу с правильными именами, и точные совпадения заменятся сами. Регистр, «ё/е», лишние пробелы и табельные номера учитываются.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="plus"></i><div><b>Кого нет в списке</b><span class="d">Такие имена подсвечены. Их можно добавить в общий справочник по одному или всех сразу.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="book"></i><div><b>Справочник</b><span class="d">Хранится в браузере. Его можно править, скачать в Excel и загрузить на другом компьютере.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="download"></i><div><b>Выгрузка с правильными именами</b><span class="d">Тот же вид, что у экспорта. Ненайденные имена в файле выделены красным.</span></div></li>
       </ul>
       </details>
       <details class="wn-old">
         <summary>Раньше · v2.4 · Сакура в снегу · 11 ноября 2026</summary>
         <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🌸</i><div><b>Сакура в снегу</b><span class="d">Лепестки летят вместе со снегом и разлетаются от курсора. Когда файлы обработаны, налетает порыв ветра.</span></div></li>
-        <li style="--i:1"><i class="wn-ic">🗻</i><div><b>Фудзи на фоне</b><span class="d">Гора со снежной шапкой. В тёмной теме над ней луна, в светлой красное солнце.</span></div></li>
-        <li style="--i:2"><i class="wn-ic">🏮</i><div><b>Бумажные фонарики</b><span class="d">Вместо гирлянды под шапкой качаются красные фонарики.</span></div></li>
-        <li style="--i:3"><i class="wn-ic">⛩️</i><div><b>Тории и красная печать</b><span class="d">В зоне загрузки ворота тории и волны сэйгайха, на «Общем итоге» печать.</span></div></li>
-        <li style="--i:4"><i class="wn-ic">📜</i><div><b>Иероглифы</b><span class="d">Мелкие подписи рядом с русскими: 昼 День, 夜 Ночь, 設定 Настройки. Интерфейс остался русским.</span></div></li>
-        <li style="--i:5"><i class="wn-ic">🎨</i><div><b>Новая палитра</b><span class="d">Индиго ночи, сакура и киноварь. В светлой теме тёплая рисовая бумага.</span></div></li>
-        <li style="--i:6"><i class="wn-ic">🎍</i><div><b>Выключатель стиля</b><span class="d">Кнопка 🌸 в шапке или клавиша <kbd>S</kbd> возвращает чистую зиму. Выбор запоминается.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="palette"></i><div><b>Сакура в снегу</b><span class="d">Лепестки летят вместе со снегом и разлетаются от курсора. Когда файлы обработаны, налетает порыв ветра.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="image"></i><div><b>Фудзи на фоне</b><span class="d">Гора со снежной шапкой. В тёмной теме над ней луна, в светлой красное солнце.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="image"></i><div><b>Бумажные фонарики</b><span class="d">Вместо гирлянды под шапкой качаются красные фонарики.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="image"></i><div><b>Тории и красная печать</b><span class="d">В зоне загрузки ворота тории и волны сэйгайха, на «Общем итоге» печать.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="pen"></i><div><b>Иероглифы</b><span class="d">Мелкие подписи рядом с русскими: 昼 День, 夜 Ночь, 設定 Настройки. Интерфейс остался русским.</span></div></li>
+        <li style="--i:5"><i class="wn-ic" data-icon="palette"></i><div><b>Новая палитра</b><span class="d">Индиго ночи, сакура и киноварь. В светлой теме тёплая рисовая бумага.</span></div></li>
+        <li style="--i:6"><i class="wn-ic" data-icon="sliders"></i><div><b>Выключатель стиля</b><span class="d">Кнопка в шапке или клавиша <kbd>S</kbd> возвращает чистую зиму. Выбор запоминается.</span></div></li>
       </ul>
       </details>
       <details class="wn-old">
         <summary>Раньше · v2.3 · Зима · 8 ноября 2026</summary>
         <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🌌</i><div><b>Зимняя тема</b><span class="d">«Полярная ночь» (тёмная) и «Иней» (светлая): ледяная палитра, северное сияние, иней по углам экрана.</span></div></li>
-        <li style="--i:1"><i class="wn-ic">❄️</i><div><b>Снегопад и метель</b><span class="d">Снег разлетается от курсора. Когда файлы обработаны, по экрану проносится метель.</span></div></li>
-        <li style="--i:2"><i class="wn-ic">🎄</i><div><b>Гирлянда и Новый год</b><span class="d">Огоньки под шапкой зажигаются по очереди. В шапке счётчик дней до Нового года.</span></div></li>
-        <li style="--i:3"><i class="wn-ic">⛄</i><div><b>Снежные шапки</b><span class="d">Сугробы лежат на карточках файлов и на блоке «Общий итог».</span></div></li>
-        <li style="--i:4"><i class="wn-ic">🧊</i><div><b>Ледяная зона загрузки</b><span class="d">Блок заполняется льдом, внутри крупный процент. Когда тянете файл, рамка вспыхивает.</span></div></li>
-        <li style="--i:5"><i class="wn-ic">🔢</i><div><b>Живой итог</b><span class="d">Цифры в «Общем итоге» набегают, а карточки файлов появляются по очереди.</span></div></li>
-        <li style="--i:6"><i class="wn-ic">🧭</i><div><b>Плавная навигация</b><span class="d">Страницы сменяются плавно, активный раздел подсвечен в меню, кнопка «↑» возвращает наверх.</span></div></li>
-        <li style="--i:7"><i class="wn-ic">⌨️</i><div><b>Горячие клавиши</b><span class="d"><kbd>H</kbd> справка, <kbd>N</kbd> что нового, <kbd>T</kbd> тема, <kbd>W</kbd> зима, <kbd>Esc</kbd> закрыть окно.</span></div></li>
-        <li style="--i:8"><i class="wn-ic">📖</i><div><b>Справка переписана</b><span class="d">Оглавление, пошаговая инструкция, важные заметки и частые вопросы.</span></div></li>
-        <li style="--i:9"><i class="wn-ic">🛠️</i><div><b>Страница «Настройки»</b><span class="d">Ключевые слова оформлены метками, добавление и удаление стало нагляднее.</span></div></li>
-        <li style="--i:10"><i class="wn-ic">🧤</i><div><b>Выключатель зимы</b><span class="d">Кнопка ❄️ в шапке отключает все эффекты. Выбор запоминается.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="palette"></i><div><b>Зимняя тема</b><span class="d">«Полярная ночь» (тёмная) и «Иней» (светлая): ледяная палитра, северное сияние, иней по углам экрана.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="snow"></i><div><b>Снегопад и метель</b><span class="d">Снег разлетается от курсора. Когда файлы обработаны, по экрану проносится метель.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="calendar"></i><div><b>Гирлянда и Новый год</b><span class="d">Огоньки под шапкой зажигаются по очереди. В шапке счётчик дней до Нового года.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="snow"></i><div><b>Снежные шапки</b><span class="d">Сугробы лежат на карточках файлов и на блоке «Общий итог».</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="upload"></i><div><b>Ледяная зона загрузки</b><span class="d">Блок заполняется льдом, внутри крупный процент. Когда тянете файл, рамка вспыхивает.</span></div></li>
+        <li style="--i:5"><i class="wn-ic" data-icon="hash"></i><div><b>Живой итог</b><span class="d">Цифры в «Общем итоге» набегают, а карточки файлов появляются по очереди.</span></div></li>
+        <li style="--i:6"><i class="wn-ic" data-icon="compass"></i><div><b>Плавная навигация</b><span class="d">Страницы сменяются плавно, активный раздел подсвечен в меню, кнопка «↑» возвращает наверх.</span></div></li>
+        <li style="--i:7"><i class="wn-ic" data-icon="keyboard"></i><div><b>Горячие клавиши</b><span class="d"><kbd>H</kbd> справка, <kbd>N</kbd> что нового, <kbd>T</kbd> тема, <kbd>W</kbd> зима, <kbd>Esc</kbd> закрыть окно.</span></div></li>
+        <li style="--i:8"><i class="wn-ic" data-icon="book"></i><div><b>Справка переписана</b><span class="d">Оглавление, пошаговая инструкция, важные заметки и частые вопросы.</span></div></li>
+        <li style="--i:9"><i class="wn-ic" data-icon="wrench"></i><div><b>Страница «Настройки»</b><span class="d">Ключевые слова оформлены метками, добавление и удаление стало нагляднее.</span></div></li>
+        <li style="--i:10"><i class="wn-ic" data-icon="snow"></i><div><b>Выключатель зимы</b><span class="d">Кнопка в шапке отключает все эффекты. Выбор запоминается.</span></div></li>
       </ul>
       </details>
       <details class="wn-old">
         <summary>Раньше · v2.2 · 29 октября 2026</summary>
         <ul class="wn-list">
-        <li style="--i:0"><i class="wn-ic">🖨️</i><div><b>Печать День / Ночь</b><span class="d">Две кнопки, каждая печатает только свой период.</span></div></li>
-        <li style="--i:1"><i class="wn-ic">✍️</i><div><b>Адресатор</b><span class="d">Читается по подписи «Представитель клиентов».</span></div></li>
-        <li style="--i:2"><i class="wn-ic">🗂️</i><div><b>Счётчик файлов</b><span class="d">Рядом с локацией видно, в скольких файлах она встречается.</span></div></li>
-        <li style="--i:3"><i class="wn-ic">🎯</i><div><b>Фильтр по клику</b><span class="d">Клик по локации в итоге оставляет только её файлы.</span></div></li>
-        <li style="--i:4"><i class="wn-ic">🌓</i><div><b>Две темы</b><span class="d">Доработана и доведена до функциональности смена темы.</span></div></li>
-        <li style="--i:5"><i class="wn-ic">🏷️</i><div><b>Логотип на каждой странице</b><span class="d">Печать с шапкой файла и листа.</span></div></li>
-        <li style="--i:6"><i class="wn-ic">⚡</i><div><b>Скорость</b><span class="d">Убраны тяжёлые анимации, фон стал плавнее, проведена оптимизация.</span></div></li>
-        <li style="--i:7"><i class="wn-ic">📤</i><div><b>Экспорт</b><span class="d">Данные сотрудников выгружаются в Excel для удобства и скорости в работе.</span></div></li>
+        <li style="--i:0"><i class="wn-ic" data-icon="printer"></i><div><b>Печать День / Ночь</b><span class="d">Две кнопки, каждая печатает только свой период.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="pen"></i><div><b>Адресатор</b><span class="d">Читается по подписи «Представитель клиентов».</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="layers"></i><div><b>Счётчик файлов</b><span class="d">Рядом с локацией видно, в скольких файлах она встречается.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="target"></i><div><b>Фильтр по клику</b><span class="d">Клик по локации в итоге оставляет только её файлы.</span></div></li>
+        <li style="--i:4"><i class="wn-ic" data-icon="moon"></i><div><b>Две темы</b><span class="d">Доработана и доведена до функциональности смена темы.</span></div></li>
+        <li style="--i:5"><i class="wn-ic" data-icon="tag"></i><div><b>Логотип на каждой странице</b><span class="d">Печать с шапкой файла и листа.</span></div></li>
+        <li style="--i:6"><i class="wn-ic" data-icon="zap"></i><div><b>Скорость</b><span class="d">Убраны тяжёлые анимации, фон стал плавнее, проведена оптимизация.</span></div></li>
+        <li style="--i:7"><i class="wn-ic" data-icon="upload"></i><div><b>Экспорт</b><span class="d">Данные сотрудников выгружаются в Excel для удобства и скорости в работе.</span></div></li>
         </ul>
       </details>
-      <div class="wn-foot"><span>Версия 3.0 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
+      <div class="wn-foot"><span>Версия 3.1 «Бумага»</span><button class="wn-ok" data-close>Понятно</button></div>
     </div>
   </div>
    <!-- ПАНЕЛЬ СПРАВКИ -->
 <div id="helpPanel" class="whats-new-panel help-panel hidden" role="dialog" aria-labelledby="hpTitle">
 <div class="whats-new-header">
-  <span class="whats-new-title" id="hpTitle">📖 Инструкция по работе</span>
+  <span class="whats-new-title" id="hpTitle"><i data-icon="book"></i>Инструкция по работе</span>
   <button id="helpClose" class="whats-new-close" aria-label="Закрыть" title="Закрыть (Esc)">×</button>
 </div>
 
 <div class="whats-new-body">
   <p class="hp-lead">От загрузки файлов до печати и экспорта. Нужный раздел можно открыть кнопками ниже.</p>
-  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button><button type="button" data-go="hp9">Для WFM</button></nav>
+  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button><button type="button" data-go="hp9">Для WFM</button><button type="button" data-go="hp10">Турникет</button></nav>
   <section class="hp-sec" id="hp1">
     <h3><span class="hp-n">1</span>Импорт файлов</h3>
     <p>Перетащите Excel-файлы (<code>.xlsx</code> или <code>.xls</code>) в зону загрузки или нажмите на неё и выберите файлы. Можно сразу много. Пока идёт обработка, блок заполняется голубым льдом, а внутри показан процент.</p>
@@ -212,12 +240,12 @@
   </section>
   <section class="hp-sec" id="hp4">
     <h3><span class="hp-n">4</span>Печать</h3>
-    <p>Справа внизу две кнопки: <b>☀️ Печать День</b> и <b>🌙 Печать Ночь</b>. Каждая печатает только свои листы, с шапкой файла и листа на каждой странице.</p>
+    <p>Над «Общим итогом» две кнопки: <b>Печать: день</b> и <b>Печать: ночь</b>. Каждая печатает только свои листы, с шапкой файла и листа на каждой странице.</p>
     <div class="hp-note warn"><span class="hp-lbl">Какие файлы не попадут в печать</span><p>Лист пропускается, если в столбце <b>C</b> (начиная с 10-й строки) нет ни одной фамилии: только цифры или пусто. Перед печатью появится окно со списком таких файлов. Проверьте их обязательно. Если в файле есть сотрудники, а сайт их не видит, значит, столбец с именами сдвинут. Он должен быть именно в столбце C (третьем).</p></div>
   </section>
   <section class="hp-sec" id="hp5">
     <h3><span class="hp-n">5</span>Экспорт в Excel</h3>
-    <p>Кнопка <b>📥 Экспорт в Excel</b> собирает всех сотрудников из всех файлов, группирует их по локациям и адресаторам (отдельно День и Ночь) и выгружает в готовый файл для отчётности.</p>
+    <p>Кнопка <b>Экспорт в Excel</b> собирает всех сотрудников из всех файлов, группирует их по локациям и адресаторам (отдельно День и Ночь) и выгружает в готовый файл для отчётности.</p>
   </section>
   <section class="hp-sec" id="hp6">
     <h3><span class="hp-n">6</span>Настройки</h3>
@@ -230,8 +258,7 @@
       <span><kbd>H</kbd></span><span>Справка (эта страница)</span>
       <span><kbd>N</kbd></span><span>Что нового</span>
       <span><kbd>T</kbd></span><span>Сменить тему</span>
-      <span><kbd>W</kbd></span><span>Включить или выключить зимние эффекты</span>
-      <span><kbd>S</kbd></span><span>Включить или выключить японский стиль (сакура, фонарики)</span>
+      <span><kbd>W</kbd></span><span>Включить или выключить снег</span>
       <span><kbd>Esc</kbd></span><span>Закрыть окно</span>
     </div>
     <p style="margin-top:10px">Клавиши работают в любой раскладке и не срабатывают, пока вы печатаете в поле ввода.</p>
@@ -244,8 +271,7 @@
       <details><summary>Что такое LBX?</summary><p>Это сотрудники с метками «Ланчбокс» или «Диета». Список меток можно менять в настройках.</p></details>
       <details><summary>Как сбросить фильтр?</summary><p>Нажмите на выбранную строку в «Общем итоге» ещё раз или на кнопку «Сбросить».</p></details>
       <details><summary>Пропали настройки</summary><p>Они хранятся в браузере. Если очистить данные сайта или открыть его на другом компьютере, настройки придётся задать заново.</p></details>
-      <details><summary>Не нравится японский стиль</summary><p>Нажмите кнопку 🌸 в шапке или клавишу <kbd>S</kbd>: останется чистая зимняя тема. Если мешает движение, кнопка ❄️ (<kbd>W</kbd>) отключает снег, лепестки и фонарики.</p></details>
-      <details><summary>Снег мешает или тормозит</summary><p>Нажмите кнопку ❄️ в шапке или клавишу <kbd>W</kbd>. Все эффекты выключатся, а выбор запомнится.</p></details>
+      <details><summary>Как включить снег</summary><p>Нажмите кнопку со снежинкой в шапке или клавишу <kbd>W</kbd>. Ещё раз — выключить. Выбор запоминается.</p></details>
     </div>
   </section>
   <section class="hp-sec" id="hp9">
@@ -257,13 +283,24 @@
 <li><b>Компания человека</b> берётся в таком порядке: справочник; табельный номер (значит, KAZ MINERALS AKTOGAY); колонка «Компания / Company» в файле заявки; название файла. Откуда взята компания, написано в строке.</li>
 <li><b>Кост-код</b> ищется по табельному, а если его нет, по «Имя Фамилия + Компания». Если кост-кодов несколько, выберите нужный в списке в строке: выбор запомнится.</li>
 <li><b>Тёзки.</b> Одинаковое правильное имя в разных компаниях — разные люди. Добавляйте каждого отдельно: компания и написания из заявок их различают. Если сайт не может понять, чей это, нажмите «Это: …» у нужного человека.</li>
-<li><b>Копирование.</b> Фильтры сверху: компания, адресатор, смена. Под блоком кнопка <b>📋 Копировать для WFM</b>: три колонки без заголовка, вставляйте в WFM как есть. После копирования рядом появится «Уже копировали», а блок уйдёт вниз. Кнопка <b>↩ Вернуть последнее</b> возвращает блок наверх. Если в блоке что-то изменилось, он снова считается нескопированным.</li>
+<li><b>Копирование.</b> Фильтры сверху: компания, адресатор, смена. Под блоком кнопка <b>Копировать для WFM</b>: три колонки без заголовка, вставляйте в WFM как есть. После копирования рядом появится «Уже копировали», а блок уйдёт вниз. Кнопка <b>Вернуть последнее</b> возвращает блок наверх. Если в блоке что-то изменилось, он снова считается нескопированным.</li>
 <li><b>Пометки.</b> В копирование входят только люди с однозначным кост-кодом. Остальные помечены: нет в списке активных (новичок, подождите ночного обновления), компания не совпала, нет в справочнике, тёзки.</li>
 <li><b>Откуда данные.</b> После загрузки файлов на «Главной» список появляется здесь сам. Если вы обновили сайт, загрузите файлы заявок заново, чтобы подтянулись компании. Всё хранится в браузере: справочник можно скачать копией на вкладке «Справочник».</li>
 </ul>
 </section>
 
-<div class="wn-foot"><span>Версия 3.0 «Сакура в снегу»</span><button class="wn-ok" data-close>Понятно</button></div>
+  <section class="hp-sec" id="hp10">
+<h3><span class="hp-n">10</span>Вкладка «Турникет»</h3>
+<ul>
+<li><b>Зачем.</b> Люди из заявок на день не должны обедать ни в одном городке, а ночной обед есть только в ВГ «Туран». Вкладка показывает, кто из заявок всё же ел. Это справка: «Для WFM» и печать не меняются.</li>
+<li><b>День.</b> После обеда загрузите отчёты всех городков (Кереге, Туран, Перманент) — можно сразу несколько. В разделе «День» видны люди из дневных заявок с обедом (Lunch): время, столовая, завтрак, организация и где они в заявке.</li>
+<li><b>Ночь.</b> После ночного обеда загрузите отчёт Турана с колонкой <b>Night Dinner</b>. В разделе «Ночь» — люди из ночных заявок, которые ели ночью.</li>
+<li><b>Как ищутся люди.</b> По табельному номеру, затем через список активных (латинское имя ↔ имя в заявке), затем по имени и фамилии. Найденных только по имени проверьте: это могут быть тёзки.</li>
+<li><b>Кнопки.</b> «Все найденные» показывает и тех, кто не ел. «Скопировать» кладёт список в буфер — вставляйте в Excel. Отчёты хранятся в браузере до «Очистить» или «Завершить сеанс» на «Главной».</li>
+</ul>
+</section>
+
+<div class="wn-foot"><span>Версия 3.2 «Турникет»</span><button class="wn-ok" data-close>Понятно</button></div>
 </div>
 </div>
 </body>

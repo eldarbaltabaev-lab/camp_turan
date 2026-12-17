@@ -4,16 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Настройки</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <link rel="stylesheet" href="winter.css?v=4" />
-  <link rel="stylesheet" href="japan.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="winter.css?v=6" />
+  <link rel="stylesheet" href="paper.css?v=6" />
+  <script src="icons.js?v=6"></script>
   <script>
     (function() {
+      // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
+      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
       // Читаем тему из памяти
       var theme = localStorage.getItem('site-theme') || 'dark';
       // Применяем её к самому первому тегу <html>
       document.documentElement.setAttribute('data-theme', theme);
-      try { if (localStorage.getItem('japan') === 'off') document.documentElement.classList.add('jp-off'); } catch (e) {}
+      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('paper', 'jp-off');
+      try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
       // Отключаем анимацию переходов при загрузке, чтобы не было плавного "перекрашивания"
       document.documentElement.classList.add('no-transition');
       // Включаем анимацию обратно, когда страница загрузится
@@ -30,12 +35,13 @@
     <div class="btw">
       <nav class="nvg">
         <a href="index.html">Главная</a>
-        <a href="page2.html">Настройки</a>
         <a href="page3.html">Для WFM</a>
+        <a href="page4.html">Турникет</a>
+        <a href="page2.html">Настройки</a>
         
         <!-- ДОБАВИТЬ ВОТ ЭТО: -->
         <span class="theme-switch">
-          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему">☀️</button>
+          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему"></button>
 
         </span>
         
@@ -156,12 +162,12 @@
       <button id="resetKeywordsBtn" class="btn btn-secondary">Сбросить все ключевые слова</button>
       <span id="kwMsg" class="muted"></span>
     </div>
-    <footer class="foot">❄ <b>Подсчёт сотрудников</b> · v3.0 «Сакура в снегу» · настройки хранятся в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · настройки хранятся в вашем браузере</footer>
   </main>
 
-  <script src="settings.js?v=4"></script>
+  <script src="settings.js?v=6"></script>
   <script type="module">
-    import { BUILTIN_LOCATION_MAP } from './classifier.js?v=4';
+    import { BUILTIN_LOCATION_MAP } from './classifier.js?v=6';
 
     /* ============================================================
        УТИЛИТЫ
@@ -177,7 +183,7 @@
     }
 
     function flash(el, text, ok = true) {
-      el.textContent = (ok ? '✓ ' : '⚠ ') + text;
+      el.innerHTML = (window.Icon ? Icon(ok ? 'check' : 'alert') + ' ' : '') + text;
       el.style.color = ok ? 'var(--success)' : 'var(--error)';
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.textContent = ''; }, 1800);
@@ -264,7 +270,7 @@
 
         const save = document.createElement('button');
         save.className = 'kw-btn';
-        save.textContent = '✓';
+        save.innerHTML = window.Icon ? Icon('check') : 'OK';
         save.title = 'Сохранить';
         save.addEventListener('click', () => {
           KeywordSettings.updateCustomLocation(i, key.value, parseWords(words.value));
@@ -334,7 +340,7 @@
 
         const save = document.createElement('button');
         save.className = 'kw-btn';
-        save.textContent = '✓';
+        save.innerHTML = window.Icon ? Icon('check') : 'OK';
         save.title = 'Сохранить';
         save.addEventListener('click', () => {
           KeywordSettings.setExtraWords(key, parseWords(wordsEl.value));
@@ -446,7 +452,6 @@
     renderLunchbox();
   </script>
   
-  <script src="winter.js?v=4"></script>
-  <script src="japan.js?v=4"></script>
+  <script src="winter.js?v=6"></script>
 </body>
 </html>
