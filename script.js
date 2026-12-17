@@ -1,5 +1,5 @@
-import { parseWorkbook } from './excel-parser.js?v=5';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=5';
+import { parseWorkbook } from './excel-parser.js?v=6';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=6';
 
 
 
@@ -114,7 +114,13 @@ window.importedTs = 0;            // время загрузки; при вос�
 /* ---------- Сеанс: загруженные файлы хранятся в IndexedDB (big-store.js) до «Завершить сеанс» ---------- */
 const SESSION_KEY = 'main-files-v1';
 const endBtn = document.getElementById('endSession');
-const showEnd = (on) => { if (endBtn) endBtn.hidden = !on; };
+// есть загруженные файлы: видна кнопка «Завершить сеанс», а зона загрузки становится узкой полосой «Добавить файлы»
+const dzLabel = dropzone.querySelector('.dropzone-inner strong');
+const showEnd = (on) => {
+  if (endBtn) endBtn.hidden = !on;
+  dropzone.classList.toggle('compact', !!on);
+  if (dzLabel) dzLabel.textContent = on ? 'Добавить файлы: перетащите сюда или нажмите' : 'Перетащите файлы сюда';
+};
 
 async function saveSession(saved, ts) {
   if (!window.BigStore || !saved.length) return;
@@ -131,10 +137,11 @@ async function restoreSession() {
 }
 
 async function endSession() {
-  if (!confirm('Завершить сеанс? Загруженные файлы и список для вкладки «Имена» будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
+  if (!confirm('Завершить сеанс? Загруженные файлы, список для вкладки «Для WFM» и отчёты турникета будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
   if (window.BigStore) {
     await window.BigStore.del(SESSION_KEY);
     await window.BigStore.del('roster-snapshot-v1');
+    await window.BigStore.del('turnstile-v1'); // отчёты вкладки «Турникет» относятся к тому же дню
   }
   try { localStorage.removeItem('roster-copied-v1'); } catch (e) { /* нет доступа */ }
   window.importedFiles = [];
@@ -337,9 +344,12 @@ function renderSummaryTable(title, data, fileCounts = {}, opts = {}) {
   if (opts.clickable) table.classList.add('clickable');
 
   const tbody = document.createElement('tbody');
+  const zeros = [];
   for (const key of getCategories()) {
     const value = data.counts[key];
     if (key === 'UNKNOWN' && value === 0) continue;
+    // карточка файла: нулевые локации не занимают строку, а собираются в одну строку «остальные: 0»
+    if (opts.hideZero && !value) { zeros.push(key); continue; }
 
     const filesCount = fileCounts[key] || 0;
     const filesText = filesCount ? `${filesCount} ${pluralFiles(filesCount)}` : '';
@@ -359,6 +369,12 @@ function renderSummaryTable(title, data, fileCounts = {}, opts = {}) {
       tr.addEventListener('click', () => toggleLocationFilter(key, opts.period));
     }
 
+    tbody.append(tr);
+  }
+  if (zeros.length) {
+    const tr = document.createElement('tr');
+    tr.className = 'zero-row';
+    tr.innerHTML = `<td class="key-cell" colspan="2" title="${zeros.join(', ')}">${tbody.children.length ? 'ещё' : 'все'} ${zeros.length} ${zeros.length === 1 ? 'локация' : zeros.length < 5 ? 'локации' : 'локаций'}</td><td class="value-cell">0</td>`;
     tbody.append(tr);
   }
 
@@ -482,29 +498,26 @@ function renderFileCard(r) {
   title.textContent = r.fileName;
   card.append(title);
 
+  // локация и адресатор — одной строкой (раньше было две)
   const loc = document.createElement('div');
   loc.className = 'sheet-loc';
-  loc.textContent = `Локация в файле: ${r.rawLocation ?? '—'}`;
-  card.append(loc);
-
   const addrText = formatAddressor(r.addressorDay, r.addressorNight);
-  if (addrText) {
-    const addr = document.createElement('div');
-    addr.className = 'sheet-loc sheet-addr';
-    addr.textContent = addrText;
-    card.append(addr);
-  }
+  loc.textContent = `Локация в файле: ${r.rawLocation ?? '—'}` + (addrText ? ` · ${addrText}` : '');
+  card.append(loc);
 
   const grid = document.createElement('div');
   grid.className = 'file-grid';
   grid.append(
-    renderSummaryTable('День', r.day),
-    renderSummaryTable('Ночь', r.night)
+    renderSummaryTable(`День · ${sumCounts(r.day)}`, r.day, {}, { hideZero: true }),
+    renderSummaryTable(`Ночь · ${sumCounts(r.night)}`, r.night, {}, { hideZero: true })
   );
   card.append(grid);
 
   return card;
 }
+
+// сумма людей по всем локациям одного периода файла
+function sumCounts(data) { return Object.values(data.counts || {}).reduce((a, v) => a + (Number(v) || 0), 0); }
 
 function formatAddressor(day, night) {
   const d = (day || '').trim();

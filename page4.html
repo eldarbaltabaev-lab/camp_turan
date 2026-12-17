@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Турникет</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="winter.css?v=6" />
+  <link rel="stylesheet" href="roster.css?v=6" />
+  <link rel="stylesheet" href="turnstile.css?v=6" />
+  <link rel="stylesheet" href="paper.css?v=6" />
+  <script src="icons.js?v=6"></script>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    (function() {
+      try { if (!localStorage.getItem('paper-v1')) { localStorage.setItem('site-theme', 'light'); localStorage.setItem('paper-v1', '1'); } } catch (e) {}
+      var theme = localStorage.getItem('site-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      // оформление «Бумага» (paper.css); снег выключен, пока его не включили кнопкой со снежинкой
+      document.documentElement.classList.add('paper', 'jp-off');
+      try { if (localStorage.getItem('snow') !== 'on') document.documentElement.classList.add('winter-off'); } catch (e) { document.documentElement.classList.add('winter-off'); }
+      document.documentElement.classList.add('no-transition');
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          document.documentElement.classList.remove('no-transition');
+        }, 100);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <div class="btw">
+      <nav class="nvg">
+        <a href="index.html">Главная</a>
+        <a href="page3.html">Для WFM</a>
+        <a href="page4.html">Турникет</a>
+        <a href="page2.html">Настройки</a>
+        <span class="theme-switch">
+          <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему"></button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Турникет</h1>
+    <p class="muted">Кто из заявок ел в столовой. День: обед в любом городке. Ночь: ночной обед в ВГ «Туран». Только для справки, на копирование для WFM не влияет.</p>
+
+    <div id="tsApp"></div>
+
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · данные хранятся в вашем браузере</footer>
+  </main>
+
+  <input type="file" id="tsFile" accept=".xlsx,.xls" multiple hidden />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="settings.js?v=6"></script>
+  <script src="big-store.js?v=6"></script>
+  <script src="turnstile-core.js?v=6"></script>
+  <script src="turnstile.js?v=6"></script>
+  <script src="winter.js?v=6"></script>
+</body>
+</html>

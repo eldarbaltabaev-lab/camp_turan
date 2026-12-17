@@ -314,6 +314,8 @@ table.counts td.value-cell { text-align: right; font-weight: 800; font-size: 16p
 
 table.counts tr.lbx td.value-cell { color: var(--teal); text-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
 table.counts tr.unknown td.value-cell { color: var(--warning); text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+table.counts tr.zero-row td { color: var(--muted); font-weight: 500; font-size: 12px; padding-top: 6px; padding-bottom: 6px; }
+table.counts tr.zero-row td.value-cell { font-size: 13px; font-weight: 600; text-shadow: none; }
 
 table.counts.clickable tbody tr { cursor: pointer; transition: background 0.2s; }
 table.counts.clickable tbody tr:hover { background: var(--block); }

@@ -145,3 +145,12 @@ html.paper .foot { color: var(--muted) !important; border-top: 1px solid var(--b
 html.paper .rs-toast { border-radius: var(--r-card) !important; }
 @media (max-width: 900px) { html.paper .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { html.paper .actions-bar .print-buttons, html.paper .summary-kpis .facts { display: none !important; } }
+
+/* v3.2 · проще шапка и зона загрузки: у «Справки» и «Что нового» только иконки (подпись — во всплывающей подсказке),
+   после загрузки файлов зона загрузки — узкая полоса */
+html.paper .whats-new-btn .lbl { display: none; }
+html.paper .whats-new-btn { padding: 8px 10px !important; }
+html.paper .whats-new-btn svg { margin: 0 !important; }
+html.paper .dropzone.compact { min-height: 54px !important; padding: 10px !important; }
+html.paper .dropzone.compact .dropzone-inner strong { font-size: 15px !important; }
+.dropzone.compact { min-height: 54px; }

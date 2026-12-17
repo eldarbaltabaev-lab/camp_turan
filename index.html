@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Главная</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="winter.css?v=5" />
-  <link rel="stylesheet" href="paper.css?v=5" />
-  <script src="icons.js?v=5"></script>
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="winter.css?v=6" />
+  <link rel="stylesheet" href="paper.css?v=6" />
+  <script src="icons.js?v=6"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
@@ -38,10 +38,11 @@
     <div class="btw">
       <nav class="nvg">
         <a href="index.html">Главная</a>
-        <a href="page2.html">Настройки</a>
         <a href="page3.html">Для WFM</a>
-        <button id="helpBtn" class="whats-new-btn" title="Справка (H)"><i data-icon="help"></i>Справка</button>
-        <button id="whatsNewBtn" class="whats-new-btn" title="Что нового (N)"><i data-icon="news"></i>Что нового</button>
+        <a href="page4.html">Турникет</a>
+        <a href="page2.html">Настройки</a>
+        <button id="helpBtn" class="whats-new-btn" title="Справка (H)" aria-label="Справка"><i data-icon="help"></i><span class="lbl">Справка</span></button>
+        <button id="whatsNewBtn" class="whats-new-btn" title="Что нового (N)" aria-label="Что нового"><i data-icon="news"></i><span class="lbl">Что нового</span></button>
           <button id="themeToggle" class="theme-toggle" title="Переключить тему (T)" aria-label="Переключить тему"></button>
 
         </span>
@@ -83,14 +84,14 @@
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.1 · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.2 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=5"></script>
-  <script src="big-store.js?v=5"></script>
+  <script src="settings.js?v=6"></script>
+  <script src="big-store.js?v=6"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=5"></script>
-    <script type="module" src="export.js?v=5"></script>
+    <script src="print.js?v=6"></script>
+    <script type="module" src="export.js?v=6"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -99,9 +100,9 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=5"></script>
-<script type="module" src="roster-sync.js?v=5"></script>
-  <script src="winter.js?v=5"></script>
+  <script type="module" src="script.js?v=6"></script>
+<script type="module" src="roster-sync.js?v=6"></script>
+  <script src="winter.js?v=6"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
@@ -109,11 +110,19 @@
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v3.1 · Бумага</span>
+        <span class="wn-version-tag">v3.2 · Турникет</span>
         <span class="wn-pill">новое</span>
-        <span class="wn-version-date">14 декабря 2026</span>
+        <span class="wn-version-date">17 декабря 2026</span>
       </div>
       <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="target"></i><div><b>Вкладка «Турникет»</b><span class="d">Загрузите выгрузки турникета (Meals report by company). Сайт найдёт людей из заявок, которые ели в столовой: днём — обед в любом городке, ночью — ночной обед в ВГ «Туран». Только для справки: на копирование для WFM не влияет.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="search"></i><div><b>Поиск по табельному и имени</b><span class="d">Сначала по табельному номеру, затем по списку активных (латиница ↔ кириллица), затем по имени. Совпадения только по имени помечены «проверьте».</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="layers"></i><div><b>Карточки файлов короче</b><span class="d">Показаны только локации с людьми, остальные свёрнуты в строку «ещё N локаций — 0». У заголовков День и Ночь — сумма. Локация и адресатор в одной строке.</span></div></li>
+        <li style="--i:3"><i class="wn-ic" data-icon="sliders"></i><div><b>Проще шапка и загрузка</b><span class="d">«Справка» и «Что нового» — иконки с подсказкой. После загрузки файлов зона загрузки становится узкой полосой «Добавить файлы».</span></div></li>
+      </ul>
+      <details class="wn-old">
+        <summary>Раньше · v3.1 · Бумага · 14 декабря 2026</summary>
+        <ul class="wn-list">
         <li style="--i:0"><i class="wn-ic" data-icon="palette"></i><div><b>Новое оформление «Бумага»</b><span class="d">Спокойный светлый вид, похожий на распечатанный отчёт. Тёмная тема тоже есть.</span></div></li>
         <li style="--i:1"><i class="wn-ic" data-icon="layers"></i><div><b>Общий итог карточками</b><span class="d">Сверху крупные числа: день, ночь, всего, ланчбоксы. Ниже сводка: файлы, листы, адресаторы, самая большая локация, люди без локации и ошибки.</span></div></li>
         <li style="--i:2"><i class="wn-ic" data-icon="printer"></i><div><b>Кнопки над итогом</b><span class="d">Экспорт, печать и «Завершить сеанс» теперь в строке над итогом и не закрывают таблицу.</span></div></li>
@@ -121,7 +130,8 @@
         <li style="--i:4"><i class="wn-ic" data-icon="save"></i><div><b>Файлы не пропадают</b><span class="d">Загруженные файлы сохраняются при обновлении и переходах. Очистить их можно кнопкой «Завершить сеанс».</span></div></li>
         <li style="--i:5"><i class="wn-ic" data-icon="zap"></i><div><b>Быстрая вкладка «Для WFM»</b><span class="d">В блоке сначала 30 строк, остальные по кнопке «Показать всех». Копируется всё, как раньше.</span></div></li>
         <li style="--i:6"><i class="wn-ic" data-icon="snow"></i><div><b>Снег по желанию</b><span class="d">По умолчанию выключен. Кнопка со снежинкой в шапке или клавиша <kbd>W</kbd>.</span></div></li>
-      </ul>
+        </ul>
+      </details>
       <details class="wn-old">
         <summary>Раньше · v3.0 · Для WFM · 7 декабря 2026</summary>
         <ul class="wn-list">
@@ -208,7 +218,7 @@
 
 <div class="whats-new-body">
   <p class="hp-lead">От загрузки файлов до печати и экспорта. Нужный раздел можно открыть кнопками ниже.</p>
-  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button><button type="button" data-go="hp9">Для WFM</button></nav>
+  <nav class="hp-toc" aria-label="Оглавление"><button type="button" data-go="hp1">Импорт</button><button type="button" data-go="hp2">Проверка</button><button type="button" data-go="hp3">Фильтр</button><button type="button" data-go="hp4">Печать</button><button type="button" data-go="hp5">Экспорт</button><button type="button" data-go="hp6">Настройки</button><button type="button" data-go="hp7">Клавиши</button><button type="button" data-go="hp8">Вопросы</button><button type="button" data-go="hp9">Для WFM</button><button type="button" data-go="hp10">Турникет</button></nav>
   <section class="hp-sec" id="hp1">
     <h3><span class="hp-n">1</span>Импорт файлов</h3>
     <p>Перетащите Excel-файлы (<code>.xlsx</code> или <code>.xls</code>) в зону загрузки или нажмите на неё и выберите файлы. Можно сразу много. Пока идёт обработка, блок заполняется голубым льдом, а внутри показан процент.</p>
@@ -279,7 +289,18 @@
 </ul>
 </section>
 
-<div class="wn-foot"><span>Версия 3.1 «Бумага»</span><button class="wn-ok" data-close>Понятно</button></div>
+  <section class="hp-sec" id="hp10">
+<h3><span class="hp-n">10</span>Вкладка «Турникет»</h3>
+<ul>
+<li><b>Зачем.</b> Люди из заявок на день не должны обедать ни в одном городке, а ночной обед есть только в ВГ «Туран». Вкладка показывает, кто из заявок всё же ел. Это справка: «Для WFM» и печать не меняются.</li>
+<li><b>День.</b> После обеда загрузите отчёты всех городков (Кереге, Туран, Перманент) — можно сразу несколько. В разделе «День» видны люди из дневных заявок с обедом (Lunch): время, столовая, завтрак, организация и где они в заявке.</li>
+<li><b>Ночь.</b> После ночного обеда загрузите отчёт Турана с колонкой <b>Night Dinner</b>. В разделе «Ночь» — люди из ночных заявок, которые ели ночью.</li>
+<li><b>Как ищутся люди.</b> По табельному номеру, затем через список активных (латинское имя ↔ имя в заявке), затем по имени и фамилии. Найденных только по имени проверьте: это могут быть тёзки.</li>
+<li><b>Кнопки.</b> «Все найденные» показывает и тех, кто не ел. «Скопировать» кладёт список в буфер — вставляйте в Excel. Отчёты хранятся в браузере до «Очистить» или «Завершить сеанс» на «Главной».</li>
+</ul>
+</section>
+
+<div class="wn-foot"><span>Версия 3.2 «Турникет»</span><button class="wn-ok" data-close>Понятно</button></div>
 </div>
 </div>
 </body>
