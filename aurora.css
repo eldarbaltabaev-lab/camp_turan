@@ -1,0 +1,212 @@
+/* aurora.css · оформление «Аврора» (по умолчанию с v3.3).
+   Подключается после paper.css и действует при классах `paper aurora` у <html>: paper.css даёт раскладку
+   (карточки итога, строка кнопок, иконки) и убирает старые неоновые украшения, а здесь — свои цвета и свечение.
+   Тёмная тема — ночное небо с северным сиянием, светлая — пастельная. Стеклянные карточки, градиентные кнопки и числа. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+html.paper.aurora {
+  --bg: #f3f5fc; --bg-2: rgba(255, 255, 255, .72); --card: rgba(255, 255, 255, .74); --card-2: rgba(248, 249, 255, .9);
+  --block: rgba(99, 102, 241, .08); --panel: rgba(255, 255, 255, .94);
+  --border: rgba(99, 102, 241, .22); --border-soft: rgba(99, 102, 241, .12); --text: #161a33; --muted: #5d6385; --line: rgba(99, 102, 241, .28);
+  --accent: #7c3aed; --accent-2: #2563eb; --accent-3: #0891b2; --teal: #0f9f7a; --warning: #b86e00; --success: #0f9f7a;
+  --error: #dc2650; --error-bg: #fdecf1; --error-border: #f5b5c6;
+  --gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 45%, #0891b2 100%);
+  --gradient-soft: linear-gradient(135deg, rgba(124, 58, 237, .09), rgba(8, 145, 178, .08));
+  --grad-text: linear-gradient(120deg, #6d28d9 0%, #4338ca 40%, #0e7490 100%);
+  --glow: 0 18px 40px -16px rgba(79, 70, 229, .45); --glow-sm: 0 8px 22px -10px rgba(79, 70, 229, .5);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -22px rgba(40, 45, 120, .35);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 24px 48px -20px rgba(79, 70, 229, .4);
+  --focus-ring: 0 0 0 3px rgba(124, 58, 237, .28);
+  --on-accent: #fff; --btn-bg: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #0891b2 100%); --btn-fg: #fff;
+  --zebra: rgba(99, 102, 241, .04); --warn-bg: rgba(245, 158, 11, .1); --warn-bd: rgba(217, 119, 6, .3);
+  --sky-1: rgba(167, 139, 250, .55); --sky-2: rgba(56, 189, 248, .45); --sky-3: rgba(244, 114, 182, .36); --sky-4: rgba(52, 211, 153, .28);
+  --c-day: #f59e0b; --c-night: #6366f1; --c-all: #06b6d4; --c-lbx: #ec4899;
+  --serif: 'Manrope', 'Inter', system-ui, sans-serif; --sans: 'Inter', system-ui, 'Segoe UI', Arial, sans-serif;
+  --r-card: 18px; --r-btn: 12px; --blur: blur(18px) saturate(150%);
+}
+html.paper.aurora[data-theme="dark"] {
+  --bg: #060914; --bg-2: rgba(10, 14, 32, .66); --card: rgba(16, 22, 46, .58); --card-2: rgba(22, 29, 58, .7);
+  --block: rgba(129, 140, 248, .1); --panel: rgba(13, 18, 40, .94);
+  --border: rgba(148, 163, 255, .2); --border-soft: rgba(148, 163, 255, .1); --text: #eef0ff; --muted: #99a0c8; --line: rgba(148, 163, 255, .26);
+  --accent: #a78bfa; --accent-2: #818cf8; --accent-3: #22d3ee; --teal: #34d399; --warning: #fbbf24; --success: #34d399;
+  --error: #fb7185; --error-bg: rgba(244, 63, 94, .12); --error-border: rgba(251, 113, 133, .35);
+  --gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
+  --gradient-soft: linear-gradient(135deg, rgba(139, 92, 246, .16), rgba(6, 182, 212, .1));
+  --grad-text: linear-gradient(120deg, #c4b5fd 0%, #a5b4fc 40%, #67e8f9 100%);
+  --glow: 0 0 0 1px rgba(139, 92, 246, .25), 0 18px 50px -12px rgba(139, 92, 246, .55);
+  --glow-sm: 0 8px 26px -8px rgba(139, 92, 246, .75);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -24px rgba(0, 0, 0, .8);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 0 0 1px rgba(139, 92, 246, .35), 0 24px 60px -20px rgba(99, 102, 241, .55);
+  --focus-ring: 0 0 0 3px rgba(167, 139, 250, .4);
+  --btn-bg: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #06b6d4 100%);
+  --zebra: rgba(148, 163, 255, .035); --warn-bg: rgba(251, 191, 36, .09); --warn-bd: rgba(251, 191, 36, .3);
+  --sky-1: rgba(124, 58, 237, .62); --sky-2: rgba(6, 182, 212, .42); --sky-3: rgba(236, 72, 153, .34); --sky-4: rgba(16, 185, 129, .26);
+  --c-day: #fbbf24; --c-night: #818cf8; --c-all: #22d3ee; --c-lbx: #f472b6;
+}
+
+/* ---------- фон: северное сияние ---------- */
+html.paper.aurora { background: var(--bg) !important; }
+html.paper.aurora body { background: transparent !important; }  /* иначе фон body закроет сияние (body::before с z-index: -1) */
+html.paper.aurora body { position: relative; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+html.paper.aurora body::before {
+  content: ''; display: block !important; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, var(--sky-1), transparent 70%),
+    radial-gradient(34vmax 28vmax at 85% 8%, var(--sky-2), transparent 70%),
+    radial-gradient(30vmax 26vmax at 70% 78%, var(--sky-3), transparent 70%),
+    radial-gradient(28vmax 24vmax at 12% 85%, var(--sky-4), transparent 70%);
+  filter: blur(40px); animation: au-drift 38s ease-in-out infinite alternate;
+}
+html.paper.aurora body::after {   /* лёгкое «зерно», чтобы градиент не был пластиковым */
+  content: ''; display: block !important; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 3px 3px;
+}
+html.paper.aurora:not([data-theme="dark"]) body::after { background-image: radial-gradient(rgba(40, 40, 120, .05) 1px, transparent 1px); }
+@keyframes au-drift { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(3vmax, -2vmax, 0) rotate(6deg); } 100% { transform: translate3d(-2vmax, 2vmax, 0) rotate(-4deg); } }
+
+/* ---------- стекло ---------- */
+html.paper.aurora header, html.paper.aurora .card, html.paper.aurora .summary, html.paper.aurora .dropzone, html.paper.aurora .filter-panel,
+html.paper.aurora .rs-group, html.paper.aurora .rs-bkwrap, html.paper.aurora .wf-act, html.paper.aurora .rs-info, html.paper.aurora .rs-tile,
+html.paper.aurora .rs-empty, html.paper.aurora .ts-load, html.paper.aurora .ts-side, html.paper.aurora .whats-new-panel, html.paper.aurora .to-top {
+  backdrop-filter: var(--blur) !important; -webkit-backdrop-filter: var(--blur) !important;
+}
+html.paper.aurora .card, html.paper.aurora .summary, html.paper.aurora .rs-group, html.paper.aurora .ts-load, html.paper.aurora .ts-side,
+html.paper.aurora .rs-info, html.paper.aurora .rs-tile, html.paper.aurora .wf-act, html.paper.aurora .rs-empty {
+  background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-card) !important; box-shadow: var(--shadow-card) !important;
+}
+html.paper.aurora .file-card { transition: box-shadow .25s, border-color .25s, transform .25s; }
+html.paper.aurora .file-card:hover { box-shadow: var(--shadow-hover) !important; border-color: var(--line) !important; transform: translateY(-2px) !important; }
+
+/* ---------- текст ---------- */
+html.paper.aurora h1 {
+  font-family: var(--serif) !important; font-weight: 800 !important; font-size: 38px !important; letter-spacing: -.02em !important;
+  background: var(--grad-text) !important; -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important; border-bottom: 0 !important; padding-bottom: 2px;
+}
+html.paper.aurora[data-theme="dark"] h1 { filter: drop-shadow(0 0 22px rgba(139, 92, 246, .35)); }
+html.paper.aurora h2, html.paper.aurora h3, html.paper.aurora .summary h2, html.paper.aurora .file-title, html.paper.aurora .ts-sh h2 {
+  font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: -.01em; }
+html.paper.aurora .file-title { font-size: 18px !important; overflow-wrap: anywhere; }
+
+/* ---------- шапка ---------- */
+html.paper.aurora header { position: sticky; top: 0; z-index: 50; background: var(--bg-2) !important; border-bottom: 1px solid var(--border-soft) !important;
+  box-shadow: 0 10px 30px -20px rgba(0, 0, 0, .5) !important; }
+html.paper.aurora .nvg a { border-radius: 999px !important; padding: 8px 16px !important; transition: color .2s, background .2s; }
+html.paper.aurora .nvg a:hover { background: var(--block) !important; }
+html.paper.aurora .nvg a[aria-current="page"] { text-decoration: none !important; color: var(--text) !important; background: var(--gradient-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--line), 0 6px 20px -10px rgba(139, 92, 246, .7) !important; }
+html.paper.aurora .whats-new-btn, html.paper.aurora .theme-toggle, html.paper.aurora .ny-chip {
+  border-radius: 999px !important; border: 1px solid var(--border) !important; background: var(--card) !important; transition: box-shadow .2s, border-color .2s; }
+html.paper.aurora .whats-new-btn:hover, html.paper.aurora .theme-toggle:hover, html.paper.aurora .ny-chip:hover { border-color: var(--accent) !important; box-shadow: var(--glow-sm) !important; }
+html.paper.aurora .ny-chip i, html.paper.aurora .ny-chip b { color: var(--accent) !important; font-family: var(--serif) !important; }
+
+/* ---------- зона загрузки ---------- */
+html.paper.aurora .dropzone { background: var(--card) !important; border: 1.5px dashed var(--line) !important; border-radius: var(--r-card) !important;
+  transition: border-color .2s, box-shadow .2s, background .2s; }
+html.paper.aurora .dropzone:hover, html.paper.aurora .dropzone.hover { border-color: var(--accent) !important; background: var(--gradient-soft) !important; box-shadow: var(--glow) !important; }
+html.paper.aurora .dropzone-inner strong { font-family: var(--serif) !important; font-style: normal !important; font-weight: 700 !important; color: var(--text) !important; }
+html.paper.aurora .dropzone.processing { background: linear-gradient(90deg, rgba(139, 92, 246, .22) var(--progress, 0%), var(--card) var(--progress, 0%)) !important; }
+
+/* ---------- кнопки ---------- */
+html.paper.aurora .print-btn, html.paper.aurora .rs-btn, html.paper.aurora .btn, html.paper.aurora .rs-mini, html.paper.aurora .kw-btn, html.paper.aurora .wn-ok {
+  border-radius: var(--r-btn) !important; transition: transform .15s, box-shadow .2s, border-color .2s, background .2s !important; }
+html.paper.aurora .print-btn, html.paper.aurora .btn-secondary, html.paper.aurora .rs-btn:not(.rs-primary), html.paper.aurora .rs-mini {
+  background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
+html.paper.aurora .print-btn:hover, html.paper.aurora .btn-secondary:hover, html.paper.aurora .rs-btn:not(.rs-primary):hover:not(:disabled), html.paper.aurora .rs-mini:hover {
+  border-color: var(--accent) !important; box-shadow: var(--glow-sm) !important; transform: translateY(-1px) !important; }
+html.paper.aurora .print-btn-export, html.paper.aurora .btn-primary, html.paper.aurora .rs-btn.rs-primary, html.paper.aurora .wn-ok {
+  background: var(--btn-bg) !important; color: #fff !important; border: 0 !important; box-shadow: var(--glow-sm) !important; }
+html.paper.aurora .print-btn-export:hover, html.paper.aurora .btn-primary:hover, html.paper.aurora .rs-btn.rs-primary:hover:not(:disabled), html.paper.aurora .wn-ok:hover {
+  opacity: 1 !important; filter: brightness(1.08); box-shadow: var(--glow) !important; transform: translateY(-1px) !important; }
+html.paper.aurora .print-btn-end:hover { border-color: var(--error) !important; color: var(--error) !important; box-shadow: 0 8px 24px -10px var(--error) !important; }
+html.paper.aurora .rs-seg { border-radius: 999px !important; background: var(--card) !important; border: 1px solid var(--border) !important; }
+html.paper.aurora .rs-seg button { border-radius: 999px !important; }
+html.paper.aurora .rs-seg button.on { background: var(--btn-bg) !important; color: #fff !important; box-shadow: var(--glow-sm) !important; }
+html.paper.aurora input, html.paper.aurora select, html.paper.aurora textarea { border-radius: var(--r-btn) !important; background: var(--card-2) !important; border: 1px solid var(--border) !important; }
+html.paper.aurora input:focus, html.paper.aurora select:focus, html.paper.aurora textarea:focus { outline: 0; border-color: var(--accent) !important; box-shadow: var(--focus-ring) !important; }
+html.paper.aurora #status { color: var(--success) !important; }
+
+/* ---------- общий итог ---------- */
+html.paper.aurora .summary { padding: 26px !important; }
+html.paper.aurora .kpi-row { gap: 14px; }
+html.paper.aurora .kpi { --c: var(--c-all); position: relative; overflow: hidden; padding: 16px 18px !important; border-top: 0 !important;
+  border-radius: 16px; background: var(--card-2); border: 1px solid var(--border-soft) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 34px -22px var(--c) !important; }
+html.paper.aurora .kpi::before { content: ''; display: block !important; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); box-shadow: 0 0 18px 2px var(--c); }
+html.paper.aurora .kpi::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, var(--c), transparent 70%); opacity: .18; pointer-events: none; }
+html.paper.aurora .kpi-day { --c: var(--c-day); } html.paper.aurora .kpi-night { --c: var(--c-night); }
+html.paper.aurora .kpi-all { --c: var(--c-all); } html.paper.aurora .kpi-lbx { --c: var(--c-lbx); }
+html.paper.aurora .kpi-l { text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px !important; }
+html.paper.aurora .kpi-v { font-family: var(--serif) !important; font-weight: 800 !important; font-size: 42px !important; letter-spacing: -.02em; color: var(--text) !important; }
+html.paper.aurora[data-theme="dark"] .kpi-v { text-shadow: 0 0 24px color-mix(in srgb, var(--c) 55%, transparent) !important; }
+html.paper.aurora .kpi-lbx .kpi-v { color: var(--c-lbx) !important; }
+html.paper.aurora .facts { border-top: 1px solid var(--border-soft) !important; }
+html.paper.aurora .fact .ic { color: var(--accent); }
+html.paper.aurora .fact.ok .ic { color: var(--success); }
+
+/* ---------- таблицы счёта ---------- */
+html.paper.aurora .counts { border-collapse: separate !important; border-spacing: 0 4px !important; }
+html.paper.aurora .counts td { border: 0 !important; background: var(--zebra) !important; padding: 9px 12px !important; }
+html.paper.aurora .counts td:first-child { border-radius: 10px 0 0 10px; }
+html.paper.aurora .counts td:last-child { border-radius: 0 10px 10px 0; }
+html.paper.aurora .counts tr:nth-child(even) td { background: var(--zebra) !important; }
+html.paper.aurora .counts.clickable tr:hover td { background: var(--block) !important; }
+html.paper.aurora .counts tr.active td, html.paper.aurora .counts tr.is-active td { background: var(--gradient-soft) !important; }
+html.paper.aurora .counts tr.active td:first-child, html.paper.aurora .counts tr.is-active td:first-child { box-shadow: inset 3px 0 0 var(--accent) !important; }
+html.paper.aurora .value-cell { font-family: var(--serif) !important; font-weight: 800 !important; font-size: 17px !important; }
+html.paper.aurora .files-cell { font-style: normal !important; }
+html.paper.aurora tr.lbx td, html.paper.aurora tr.lbx td.value-cell { color: var(--c-lbx) !important; }
+html.paper.aurora tr.zero-row td { white-space: nowrap; background: transparent !important; font-size: 12px !important; color: var(--muted) !important; }
+html.paper.aurora .sheet-loc { display: inline-block; background: var(--block) !important; border: 0 !important; border-radius: 999px !important; padding: 5px 12px !important; font-size: 12.5px; }
+html.paper.aurora .summary-grid h3, html.paper.aurora .file-grid h3 { font-size: 15px !important; color: var(--muted) !important; text-transform: uppercase; letter-spacing: .06em; }
+html.paper.aurora .filter-panel { border-radius: var(--r-card) !important; background: var(--warn-bg) !important; border: 1px solid var(--warn-bd) !important; }
+
+/* ---------- «Для WFM» ---------- */
+html.paper.aurora .rs-group { border-left: 1px solid var(--border) !important; overflow: hidden; }
+html.paper.aurora .rs-gh { background: var(--gradient-soft) !important; }
+html.paper.aurora .rs-tabs button.on, html.paper.aurora .rs-tabs button[aria-selected="true"] { border-color: var(--accent) !important; box-shadow: 0 6px 18px -10px var(--accent) !important; }
+html.paper.aurora .wf-warn, html.paper.aurora .wf-night { border-radius: 12px !important; }
+
+/* ---------- «Турникет» ---------- */
+html.paper.aurora .ts-side.has-ate { border-left: 1px solid var(--border) !important; box-shadow: var(--shadow-card), inset 3px 0 0 var(--error) !important; }
+html.paper.aurora .ts-files li { background: var(--card-2); border-color: var(--border) !important; }
+html.paper.aurora .ts-hint { border-left: 0 !important; border-radius: 14px !important; background: var(--gradient-soft) !important; box-shadow: inset 0 0 0 1px var(--border-soft); }
+html.paper.aurora .ts-search { background: var(--card) !important; backdrop-filter: var(--blur); border-color: var(--border) !important; }
+html.paper.aurora .ts-search input { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 2px 0 !important; }
+html.paper.aurora .ts-search:focus-within { border-color: var(--accent) !important; box-shadow: var(--focus-ring) !important; }
+html.paper.aurora .ts-tb th { background: transparent !important; }
+html.paper.aurora .ts-tb tr.ate td:first-child { box-shadow: inset 3px 0 0 var(--error) !important; }
+html.paper.aurora .ts-kpi .bad b { color: var(--error) !important; } html.paper.aurora .ts-kpi .good b { color: var(--success) !important; }
+
+/* ---------- окна, тосты, прочее ---------- */
+html.paper.aurora .whats-new-panel { background: var(--panel) !important; border: 1px solid var(--border) !important; border-radius: 22px !important; box-shadow: var(--glow), 0 40px 80px -30px rgba(0, 0, 0, .6) !important; }
+html.paper.aurora .whats-new-header { border-bottom: 1px solid var(--border-soft) !important; }
+html.paper.aurora .wn-ic { border-radius: 12px !important; background: var(--gradient-soft) !important; color: var(--accent) !important; }
+html.paper.aurora .wn-pill, html.paper.aurora .hp-n { background: var(--btn-bg) !important; color: #fff !important; border-radius: 999px !important; }
+html.paper.aurora .hp-toc button { border-radius: 999px !important; }
+html.paper.aurora .rs-toast { border-radius: 14px !important; background: var(--panel) !important; backdrop-filter: var(--blur); box-shadow: var(--glow) !important; }
+html.paper.aurora .to-top { border-radius: 50% !important; background: var(--btn-bg) !important; color: #fff !important; border: 0 !important; box-shadow: var(--glow-sm) !important; }
+html.paper.aurora .foot { border-top: 1px solid var(--border-soft) !important; }
+html.paper.aurora .foot b { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+html.paper.aurora ::selection { background: rgba(139, 92, 246, .35); }
+html.paper.aurora ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.paper.aurora ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* иконки во всех оформлениях (в «Бумаге» и «Авроре» это же задаёт paper.css) */
+.ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; }
+
+/* выбор оформления в «Настройках» */
+.style-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 8px 0 28px; }
+.style-opt { display: grid; gap: 10px; padding: 12px; text-align: left; border: 1px solid var(--border); border-radius: var(--r-card, 14px); background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
+.style-opt:hover { border-color: var(--accent); }
+.style-opt.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) !important; }
+.style-opt b { font-size: 15px; } .style-opt small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.style-sw { height: 70px; border-radius: 10px; }
+.style-sw.aurora { background: radial-gradient(60% 80% at 20% 20%, #7c3aed99, transparent), radial-gradient(60% 80% at 85% 30%, #06b6d488, transparent), radial-gradient(50% 70% at 60% 90%, #ec489966, transparent), #0b1024; }
+.style-sw.paper { background: linear-gradient(#1f1b16, #1f1b16) 14px 16px / 40% 6px no-repeat, linear-gradient(#cfc6b4, #cfc6b4) 14px 32px / 70% 4px no-repeat, linear-gradient(#cfc6b4, #cfc6b4) 14px 44px / 55% 4px no-repeat, #f5f1e8; border: 1px solid #cfc6b4; }
+.style-sw.neon { background: linear-gradient(135deg, #ff00ff55, transparent 60%), linear-gradient(315deg, #00ffff44, transparent 60%), #030006; box-shadow: inset 0 0 20px #ff00ff66; }
+
+@media (max-width: 900px) { html.paper.aurora .kpi-v { font-size: 34px !important; } }
+@media (prefers-reduced-motion: reduce) { html.paper.aurora body::before { animation: none; } }
+@media print { html.paper.aurora body::before, html.paper.aurora body::after { display: none !important; } html.paper.aurora h1 { -webkit-text-fill-color: #000 !important; color: #000 !important; } }
