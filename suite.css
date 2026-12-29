@@ -17,8 +17,8 @@ html.suite.paper.aurora:not([data-s=aurora]) {
   --c-day: var(--s-mb); --c-night: var(--s-md); --c-all: var(--s-acc); --c-lbx: var(--s-err);
   --serif: var(--s-fh); --sans: var(--s-f); --r-card: var(--s-r); --r-btn: var(--s-r2); --blur: none;
 }
-html.suite.paper.aurora:not([data-s=aurora]) { background: var(--s-bgx) no-repeat, var(--s-bg) !important; }
-html.suite.paper.aurora:not([data-s=aurora]) body::before, html.suite.paper.aurora:not([data-s=aurora]) body::after,
+html.suite.paper.aurora { background: var(--s-page) !important; }
+html.suite.paper.aurora body::before, html.suite.paper.aurora body::after,
 html.suite.paper.aurora:not([data-s=aurora]) .kpi::after { display: none !important; }
 html.suite.paper.aurora:not([data-s=aurora]) h1 { filter: none; font-weight: 700 !important; letter-spacing: -.01em !important; }
 html.suite.paper.aurora:not([data-s=aurora]) .kpi { border-radius: var(--r-card); box-shadow: none !important; }
@@ -35,9 +35,11 @@ html.suite.paper.aurora:not([data-s=aurora]) ::selection { background: var(--s-s
 .style-sw.strict { background: linear-gradient(#1D5FD0, #1D5FD0) 14px 16px / 40% 8px no-repeat, linear-gradient(#c5cedb, #c5cedb) 14px 34px / 70% 4px no-repeat, linear-gradient(#c5cedb, #c5cedb) 14px 46px / 55% 4px no-repeat, #fff; border: 1px solid #d8dfea; }
 .style-sw.sea { background: linear-gradient(#13676e, #13676e) 0 100% / 100% 34% no-repeat, radial-gradient(circle at 78% 46%, #e2c58f 0 12px, transparent 13px), linear-gradient(#cfe9ef, #eef8f6); }
 /* тексты и кнопки «Авроры»: чуть темнее, чтобы легко читались (бледные были и раньше) */
-html.suite.paper.aurora[data-s=aurora] { --btn-bg: var(--s-btn); }
+html.suite.paper.aurora[data-s=aurora] { --btn-bg: var(--s-btn); --bg: var(--s-bg); --text: var(--s-ink); --muted: var(--s-mu); --r-card: var(--s-r); --r-btn: var(--s-r2); }
+html.suite.paper.aurora[data-s=aurora][data-theme=dark] { --card: rgba(27, 22, 66, .82); --card-2: rgba(23, 18, 57, .9); --bg-2: rgba(18, 13, 48, .72); --panel: var(--s-pp); --border: var(--s-bd); --border-soft: var(--s-bd); }
 html.suite.paper.aurora[data-s=aurora][data-theme=light] { --warning: #8f5300; --success: #0a7558; --teal: #0a7558; --error: #c01f46; --c-lbx: #be185d; }
 /* телефон: ряд вкладок переносится на вторую строку, страница не шире экрана */
 @media (max-width: 720px) { html.suite .nvg { flex-wrap: wrap; justify-content: center; gap: 6px; } html.suite header { height: auto !important; min-height: 0; padding: 10px 12px !important; } }
 /* телефон: «Справка» и «Что нового» не закрывают верхнюю строку */
 @media (max-width: 720px) { html.suite .whats-new-panel { max-height: calc(100vh - var(--suite-h, 60px) - 8px) !important; } }
+@media (min-width: 761px) { html.suite main > h1 + .muted { max-width: 560px; margin-bottom: 46px !important; } }   /* место для картинки стиля */

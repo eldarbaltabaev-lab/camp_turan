@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Подсчёт заявок на питание</title>
   <script src="/common/suite.js"></script>
-  <link rel="stylesheet" href="styles.css?v=9" />
-  <link rel="stylesheet" href="winter.css?v=9" />
-  <link rel="stylesheet" href="paper.css?v=9" />
-  <link rel="stylesheet" href="aurora.css?v=9" />
-  <link rel="stylesheet" href="suite.css?v=9" />
-  <script src="icons.js?v=9"></script>
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="winter.css?v=10" />
+  <link rel="stylesheet" href="paper.css?v=10" />
+  <link rel="stylesheet" href="aurora.css?v=10" />
+  <link rel="stylesheet" href="suite.css?v=10" />
+  <script src="icons.js?v=10"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
@@ -95,11 +95,11 @@
     <footer class="foot"><b>Подсчёт сотрудников</b> · v3.4 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=9"></script>
-  <script src="big-store.js?v=9"></script>
+  <script src="settings.js?v=10"></script>
+  <script src="big-store.js?v=10"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=9"></script>
-    <script type="module" src="export.js?v=9"></script>
+    <script src="print.js?v=10"></script>
+    <script type="module" src="export.js?v=10"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -108,9 +108,9 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=9"></script>
-<script type="module" src="roster-sync.js?v=9"></script>
-  <script src="winter.js?v=9"></script>
+  <script type="module" src="script.js?v=10"></script>
+<script type="module" src="roster-sync.js?v=10"></script>
+  <script src="winter.js?v=10"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
@@ -123,7 +123,7 @@
       </div>
       <ul class="wn-list">
         <li style="--i:0"><i class="wn-ic" data-icon="layers"></i><div><b>Общая строка сверху</b><span class="d">Переход на «Главную», «Генерацию Меню» и «Проверку отчётов по питанию» в этой же вкладке браузера.</span></div></li>
-        <li style="--i:1"><i class="wn-ic" data-icon="palette"></i><div><b>Три стиля</b><span class="d">Строгий, Море и Аврора. Выбор запоминается и действует на всех сайтах. «Бумага» и «Неон» убраны.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="palette"></i><div><b>Три стиля</b><span class="d">Строгий, Море и Аврора. Выбор запоминается и действует на всех сайтах. У каждого стиля свои лёгкие эффекты, их можно выключить в списке стилей. «Бумага» и «Неон» убраны.</span></div></li>
         <li style="--i:2"><i class="wn-ic" data-icon="check"></i><div><b>Вкладка «Подсчёт»</b><span class="d">Так теперь называется прежняя «Главная» этого сайта. Файлы и подсчёт работают как раньше.</span></div></li>
       </ul>
       <div class="wn-version">

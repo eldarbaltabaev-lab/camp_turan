@@ -1,5 +1,5 @@
-import { parseWorkbook } from './excel-parser.js?v=9';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=9';
+import { parseWorkbook } from './excel-parser.js?v=10';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=10';
 
 
 
@@ -226,6 +226,8 @@ async function handleFiles(files, restoreTs) {
   if (!restoreTs) await saveSession(saved, window.importedTs);
   showEnd(window.importedFiles.length > 0);
   processing = false;
+  // эффект стиля после удачного подсчёта (штамп, чайки или звёзды) приходит из /common/fx.js; без него ничего не происходит
+  if (!restoreTs && results.length && !errors.length && window.SUITE && SUITE.cheer) SUITE.cheer('Посчитано');
 }
 
 /* ---------- Прогресс ---------- */
