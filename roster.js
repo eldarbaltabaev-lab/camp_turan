@@ -1,5 +1,5 @@
 /* roster.js · вкладка «Имена» (page3.html)
-   1) читает список, который «Главная» сохранила после разбора файлов (roster-sync.js);
+   1) читает список, который «Подсчёт» сохранила после разбора файлов (roster-sync.js);
    2) сопоставляет его со справочником правильных имён (roster-core.js) и подставляет верные имена;
    3) даёт добавить в справочник тех, кого в нём нет, и выгрузить результат в Excel.
    Всё хранится в браузере. Большие данные — roster-snapshot-v1 (список из файлов), roster-active-v1 (активные)
@@ -192,7 +192,7 @@
     const when = snap && snap.ts ? new Date(snap.ts).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     const left = snap && snap.groups && snap.groups.length
       ? `Из файлов: <b>${snap.fileCount}</b> ${plural(snap.fileCount, 'файл', 'файла', 'файлов')}, <b>${snap.groups.length}</b> ${plural(snap.groups.length, 'группа', 'группы', 'групп')} «локация · адресатор», загружено ${esc(when)}`
-      : 'Файлов пока нет: загрузите их на «Главной», и список появится здесь сам';
+      : 'Файлов пока нет: загрузите их на вкладке «Подсчёт», и список появится здесь сам';
     const right = master.length
       ? `Справочник имён: <b>${master.length}</b> ${plural(master.length, 'запись', 'записи', 'записей')}`
       : 'Справочник имён пуст: загрузите таблицу с правильными именами';
@@ -242,7 +242,7 @@
   function renderRows() {
     const box = $('#rsRows');
     if (!snap || !snap.groups || !snap.groups.length) {
-      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нечего показывать</b><p>Загрузите файлы на «Главной». Как только они обработаются, список появится здесь автоматически.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
+      box.innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нечего показывать</b><p>Загрузите файлы на вкладке «Подсчёт». Как только они обработаются, список появится здесь автоматически.</p><a class="rs-btn rs-primary" href="index.html">На вкладку «Подсчёт»</a></div>`;
       return;
     }
     const q = norm(view.q), night = view.period === 'night';
@@ -420,7 +420,7 @@
     commit(`Таблица загружена: добавлено ${r.add}, дополнено ${r.upd}${r.skip ? `, пропущено строк ${r.skip}` : ''}. Всего в справочнике: ${master.length}`);
   }
 
-  /* ---------- выгрузка в Excel: тот же вид, что у «Экспорт в Excel» на «Главной», но с правильными именами ---------- */
+  /* ---------- выгрузка в Excel: тот же вид, что у «Экспорт в Excel» на вкладке «Подсчёт», но с правильными именами ---------- */
   function exportXls() {
     if (!snap || !snap.groups || !snap.groups.length) return toast('Нет данных для выгрузки', 'wr');
     const maps = { day: new Map(), night: new Map() };
@@ -676,7 +676,7 @@
 
     if (!snap || !snap.groups || !snap.groups.length) {
       $('#rsWfmBar').innerHTML = '';
-      $('#rsWfm').innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нет файлов</b><p>Загрузите файлы на «Главной»: люди из них попадут сюда.</p><a class="rs-btn rs-primary" href="index.html">На «Главную»</a></div>`;
+      $('#rsWfm').innerHTML = `<div class="rs-empty"><div class="rs-eic">${I('layers')}</div><b>Пока нет файлов</b><p>Загрузите файлы на вкладке «Подсчёт»: люди из них попадут сюда.</p><a class="rs-btn rs-primary" href="index.html">На вкладку «Подсчёт»</a></div>`;
       return;
     }
     const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
@@ -845,7 +845,7 @@
       if (isActiveFile(f) || view.tab === 'wfm') importActive(f); else importFile(f);
     });
 
-    // «Главная» в другой вкладке загрузила новые файлы / справочник изменили в другой вкладке
+    // «Подсчёт» в другой вкладке загрузила новые файлы / справочник изменили в другой вкладке
     addEventListener('storage', (e) => {
       if (e.key === COPIED_KEY) { copied = loadCopied(); refresh(); }
       else if (e.key === PICK_KEY) { picks = load(PICK_KEY, {}) || {}; refresh(); }

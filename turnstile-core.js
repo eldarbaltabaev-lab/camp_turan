@@ -3,7 +3,7 @@
       ФИО латиницей, табельный (Personnel Number, 0 — нет), организация, отдел, кост-код и для каждого приёма пищи
       (Breakfast / Lunch / Night Dinner) время прохода и турникет (по нему понятно, какая столовая).
    2) buildIndex(reports) — индекс проходов по табельному и по имени.
-   3) check(snap, index, bridge) — сверяет людей из заявок (снимок «Главной») с проходами:
+   3) check(snap, index, bridge) — сверяет людей из заявок (снимок вкладки «Подсчёт») с проходами:
         день  — кто в дневной заявке и обедал (Lunch) в любой столовой;
         ночь  — кто в ночной заявке и был на ночном обеде (Night Dinner).
    Сопоставление: табельный → список активных (кириллица → латиница) → транслитерация имени.
@@ -156,7 +156,7 @@
     return { via: '', hits: [] };
   }
 
-  // snap — снимок «Главной» (roster-snapshot-v1): группы { night, loc, addr, emps, cos, fi }, fileNames
+  // snap — снимок вкладки «Подсчёт» (roster-snapshot-v1): группы { night, loc, addr, emps, cos, fi }, fileNames
   function check(snap, index, bridge) {
     const res = { day: { people: 0, found: 0, rows: [] }, night: { people: 0, found: 0, rows: [] } };
     if (!snap || !snap.groups) return res;

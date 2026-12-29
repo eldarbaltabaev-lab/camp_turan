@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Главная</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
-  <link rel="stylesheet" href="winter.css?v=8" />
-  <link rel="stylesheet" href="paper.css?v=8" />
-  <link rel="stylesheet" href="aurora.css?v=8" />
-  <script src="icons.js?v=8"></script>
+  <title>Подсчёт заявок на питание</title>
+  <script src="/common/suite.js"></script>
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="winter.css?v=9" />
+  <link rel="stylesheet" href="paper.css?v=9" />
+  <link rel="stylesheet" href="aurora.css?v=9" />
+  <link rel="stylesheet" href="suite.css?v=9" />
+  <script src="icons.js?v=9"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
       // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
       // оформление: aurora (по умолчанию) · paper · neon — выбирается в «Настройках», ключ site-style
       var style = 'aurora';
-      try { style = localStorage.getItem('site-style') || 'aurora'; if (style === 'aurora' && !localStorage.getItem('aurora-v1')) { localStorage.setItem('site-theme', 'dark'); localStorage.setItem('aurora-v1', '1'); } } catch (e) {}
+      try { style = window.SUITE ? 'aurora' : localStorage.getItem('site-style') || 'aurora'; if (style === 'aurora' && !localStorage.getItem('aurora-v1')) { localStorage.setItem('site-theme', 'dark'); localStorage.setItem('aurora-v1', '1'); } } catch (e) {}
       // Читаем тему из памяти
       var theme = localStorage.getItem('site-theme') || 'dark';
       // Применяем её к самому первому тегу <html>
@@ -39,10 +41,11 @@
  
 </head>
 <body>
+  <suite-bar></suite-bar>
   <header>
     <div class="btw">
       <nav class="nvg">
-        <a href="index.html">Главная</a>
+        <a href="index.html">Подсчёт</a>
         <a href="page3.html">Для WFM</a>
         <a href="page4.html">Турникет</a>
         <a href="page2.html">Настройки</a>
@@ -55,7 +58,7 @@
     </div>
   </header>
   <main class="container">
-    <h1>Подсчёт сотрудников по локациям</h1>
+    <h1>Подсчёт заявок на питание</h1>
     <p class="muted">
       Перетащите .xlsx файлы (можно сразу много) или выберите вручную.
       День и Ночь считаются отдельно, метки «Ланчбокс» и «Диета» уходят в LBX.
@@ -89,14 +92,14 @@
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.3 · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.4 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=8"></script>
-  <script src="big-store.js?v=8"></script>
+  <script src="settings.js?v=9"></script>
+  <script src="big-store.js?v=9"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=8"></script>
-    <script type="module" src="export.js?v=8"></script>
+    <script src="print.js?v=9"></script>
+    <script type="module" src="export.js?v=9"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -105,9 +108,9 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=8"></script>
-<script type="module" src="roster-sync.js?v=8"></script>
-  <script src="winter.js?v=8"></script>
+  <script type="module" src="script.js?v=9"></script>
+<script type="module" src="roster-sync.js?v=9"></script>
+  <script src="winter.js?v=9"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
@@ -115,8 +118,16 @@
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v3.3 · Аврора</span>
+        <span class="wn-version-tag">v3.4 · Один стиль на всех сайтах</span>
         <span class="wn-pill">новое</span>
+      </div>
+      <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="layers"></i><div><b>Общая строка сверху</b><span class="d">Переход на «Главную», «Генерацию Меню» и «Проверку отчётов по питанию» в этой же вкладке браузера.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="palette"></i><div><b>Три стиля</b><span class="d">Строгий, Море и Аврора. Выбор запоминается и действует на всех сайтах. «Бумага» и «Неон» убраны.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="check"></i><div><b>Вкладка «Подсчёт»</b><span class="d">Так теперь называется прежняя «Главная» этого сайта. Файлы и подсчёт работают как раньше.</span></div></li>
+      </ul>
+      <div class="wn-version">
+        <span class="wn-version-tag">v3.3 · Аврора</span>
         <span class="wn-version-date">17 декабря 2026</span>
       </div>
       <ul class="wn-list">
@@ -156,7 +167,7 @@
         <li style="--i:4"><i class="wn-ic" data-icon="copy"></i><div><b>«Уже копировали»</b><span class="d">После копирования блок отмечается и уходит вниз списка. Кнопка остаётся рабочей, можно скопировать ещё раз.</span></div></li>
         <li style="--i:5"><i class="wn-ic" data-icon="undo"></i><div><b>Вернуть последнее</b><span class="d">Кнопка сверху возвращает последний скопированный блок на прежнее место. Её можно нажимать несколько раз подряд.</span></div></li>
         <li style="--i:6"><i class="wn-ic" data-icon="folder"></i><div><b>Таблица имён: как пришло, правильное, компания</b><span class="d">Три колонки A, B, C распознаются сами и сразу заполняют справочник с написаниями из заявок.</span></div></li>
-        <li style="--i:7"><i class="wn-ic" data-icon="refresh"></i><div><b>Что сделать после обновления</b><span class="d">Загрузите файлы на «Главной» и список активных сотрудников заново: тогда подтянутся компании и табельные номера.</span></div></li>
+        <li style="--i:7"><i class="wn-ic" data-icon="refresh"></i><div><b>Что сделать после обновления</b><span class="d">Загрузите файлы на вкладке «Подсчёт» и список активных сотрудников заново: тогда подтянутся компании и табельные номера.</span></div></li>
       </ul>
       </details>
       <details class="wn-old">
@@ -299,7 +310,7 @@
 <li><b>Тёзки.</b> Одинаковое правильное имя в разных компаниях — разные люди. Добавляйте каждого отдельно: компания и написания из заявок их различают. Если сайт не может понять, чей это, нажмите «Это: …» у нужного человека.</li>
 <li><b>Копирование.</b> Фильтры сверху: компания, адресатор, смена. Под блоком кнопка <b>Копировать для WFM</b>: три колонки без заголовка, вставляйте в WFM как есть. После копирования рядом появится «Уже копировали», а блок уйдёт вниз. Кнопка <b>Вернуть последнее</b> возвращает блок наверх. Если в блоке что-то изменилось, он снова считается нескопированным.</li>
 <li><b>Пометки.</b> В копирование входят только люди с однозначным кост-кодом. Остальные помечены: нет в списке активных (новичок, подождите ночного обновления), компания не совпала, нет в справочнике, тёзки.</li>
-<li><b>Откуда данные.</b> После загрузки файлов на «Главной» список появляется здесь сам. Если вы обновили сайт, загрузите файлы заявок заново, чтобы подтянулись компании. Всё хранится в браузере: справочник можно скачать копией на вкладке «Справочник».</li>
+<li><b>Откуда данные.</b> После загрузки файлов на вкладке «Подсчёт» список появляется здесь сам. Если вы обновили сайт, загрузите файлы заявок заново, чтобы подтянулись компании. Всё хранится в браузере: справочник можно скачать копией на вкладке «Справочник».</li>
 </ul>
 </section>
 
@@ -310,7 +321,7 @@
 <li><b>День.</b> После обеда загрузите отчёты всех городков (Кереге, Туран, Перманент) — можно сразу несколько. В разделе «День» видны люди из дневных заявок с обедом (Lunch): время, столовая, завтрак, организация и где они в заявке.</li>
 <li><b>Ночь.</b> После ночного обеда загрузите отчёт Турана с колонкой <b>Night Dinner</b>. В разделе «Ночь» — люди из ночных заявок, которые ели ночью.</li>
 <li><b>Как ищутся люди.</b> По табельному номеру, затем через список активных (латинское имя ↔ имя в заявке), затем по имени и фамилии. Найденных только по имени проверьте: это могут быть тёзки.</li>
-<li><b>Кнопки.</b> «Все найденные» показывает и тех, кто не ел. «Скопировать» кладёт список в буфер — вставляйте в Excel. Отчёты хранятся в браузере до «Очистить» или «Завершить сеанс» на «Главной».</li>
+<li><b>Кнопки.</b> «Все найденные» показывает и тех, кто не ел. «Скопировать» кладёт список в буфер — вставляйте в Excel. Отчёты хранятся в браузере до «Очистить» или «Завершить сеанс» на вкладке «Подсчёт».</li>
 </ul>
 </section>
 

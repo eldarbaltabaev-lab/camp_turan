@@ -183,58 +183,17 @@
     reset: resetKeywords
   };
 })();
-/* ---------- Логика переключения темы (работает на всех страницах) ---------- */
-function initTheme() {
-  const saved = localStorage.getItem('site-theme') || 'dark';
-  document.documentElement.dataset.theme = saved;
-
-  // Ищем кнопку на странице
-  const btn = document.getElementById('themeToggle');
-  if (!btn) return;
-
-  // Устанавливаем правильную иконку при загрузке
-  btn.innerHTML = window.Icon ? Icon(saved === 'dark' ? 'sun' : 'moon') : '';
-
-  // Обработчик клика
-  btn.addEventListener('click', () => {
-    const current = document.body.dataset.theme || 'dark';
-    const next = current === 'dark' ? 'light' : 'dark';
-    
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem('site-theme', next);
-    btn.innerHTML = window.Icon ? Icon(next === 'dark' ? 'sun' : 'moon') : '';
-  });
-}
-
-// Запускаем после загрузки HTML
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initTheme);
-} else {
-  initTheme();
-}
-/* ---------- Логика переключения темы (безопасная) ---------- */
+/* ---------- Переключение темы (кнопка и клавиша T); текущая тема — атрибут data-theme у <html>, ключ site-theme ---------- */
 document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement, btn = document.getElementById('themeToggle');
+  if (!root.dataset.theme) root.dataset.theme = localStorage.getItem('site-theme') || 'dark';
   if (!btn) return;
-
-  // Получаем текущую тему (теперь она хранится в теге <html>, а не <body>)
-  let currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-
-  // Ставим правильную иконку
-  btn.innerHTML = window.Icon ? Icon(currentTheme === 'dark' ? 'sun' : 'moon') : '';
-
-  // Обработчик клика
+  const paint = () => { btn.innerHTML = window.Icon ? Icon(root.dataset.theme === 'dark' ? 'sun' : 'moon') : ''; };
+  paint();
   btn.addEventListener('click', () => {
-    // Меняем тему на противоположную
-    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    
-    // Применяем к тегу <html>
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    
-    // Сохраняем в память
-    localStorage.setItem('site-theme', currentTheme);
-    
-    // Меняем иконку
-    btn.innerHTML = window.Icon ? Icon(currentTheme === 'dark' ? 'sun' : 'moon') : '';
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('site-theme', next);
+    paint();
   });
 });

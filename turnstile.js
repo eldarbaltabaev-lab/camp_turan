@@ -1,6 +1,6 @@
 /* turnstile.js · вкладка «Турникет» (page4.html).
    Загружает выгрузки турникета (Meals report by company), хранит их в IndexedDB (ключ turnstile-v1, big-store.js)
-   и показывает, кто из заявок «Главной» ел в столовой: днём — обед в любом городке, ночью — ночной обед в ВГ «Туран».
+   и показывает, кто из заявок вкладки «Подсчёт» ел в столовой: днём — обед в любом городке, ночью — ночной обед в ВГ «Туран».
    Только для справки: данные «Для WFM» не меняются. Логика сверки — turnstile-core.js. */
 (() => {
   'use strict';
@@ -104,7 +104,7 @@
     const meal = isDay ? 'обедали' : 'были на ночном обеде';
     const needFile = isDay ? !res.index.hasLunch : !res.index.hasDinner;
     let body;
-    if (!snap || !snap.groups || !snap.groups.length) body = `<div class="ts-hint">${I('alert')}<div>Нет заявок. Загрузите файлы заявок на «Главной» — люди из них появятся здесь.</div></div>`;
+    if (!snap || !snap.groups || !snap.groups.length) body = `<div class="ts-hint">${I('alert')}<div>Нет заявок. Загрузите файлы заявок на вкладке «Подсчёт» — люди из них появятся здесь.</div></div>`;
     else if (needFile) body = `<div class="ts-hint">${I('info')}<div>${isDay ? 'Нет отчёта с обедом (Lunch). Загрузите отчёты городков после обеда.' : 'В загруженных отчётах нет колонки <b>Night Dinner</b>. После ночного обеда загрузите отчёт Турана — в нём она есть. Обычный ужин (Dinner) ночным обедом не считается.'}</div></div>`;
     else {
       const q = view.q.trim().toLowerCase();
@@ -132,7 +132,7 @@
 
   function render() {
     const app = $('#tsApp');
-    const snapInfo = snap && snap.groups ? `Заявки: <b>${nf(snap.fileCount)}</b> ${plural(snap.fileCount, 'файл', 'файла', 'файлов')} с «Главной», загружены ${new Date(snap.ts).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Заявки не загружены';
+    const snapInfo = snap && snap.groups ? `Заявки: <b>${nf(snap.fileCount)}</b> ${plural(snap.fileCount, 'файл', 'файла', 'файлов')} с вкладки «Подсчёт», загружены ${new Date(snap.ts).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Заявки не загружены';
     const actInfo = active ? 'список активных загружен — помогает находить по латинскому имени' : 'список активных не загружен (поиск по табельному и по имени)';
     app.innerHTML = `
       <div class="ts-load">

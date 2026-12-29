@@ -1,0 +1,43 @@
+/* Общий стиль с «Главной»: раскладывает цвета из /common/suite.js (--s-*) по переменным этого сайта.
+   Действует только при классе suite у <html>. «Аврора» — родной вид этого сайта, его цвета здесь не меняются:
+   «Строгий» и «Море» берут ту же раскладку (классы paper aurora), но свои цвета, шрифты и скругления. На печать не влияет. */
+html.suite #themeToggle { display: none !important; }    /* тема теперь в общей шапке */
+html.suite .garland { position: absolute; top: calc(var(--suite-h, 60px) + 67px); }
+
+html.suite.paper.aurora:not([data-s=aurora]) {
+  --bg: var(--s-bg); --bg-2: var(--s-pp); --card: var(--s-pp); --card-2: var(--s-pp2); --block: var(--s-soft); --panel: var(--s-pp);
+  --border: var(--s-bd); --border-soft: var(--s-bd); --text: var(--s-ink); --muted: var(--s-mu); --line: var(--s-bd2);
+  --accent: var(--s-acc); --accent-2: var(--s-acc); --accent-3: var(--s-acc2); --teal: var(--s-ok); --warning: var(--s-wr); --success: var(--s-ok);
+  --error: var(--s-err); --error-bg: var(--s-errs); --error-border: var(--s-err);
+  --gradient: linear-gradient(var(--s-solid), var(--s-solid)); --gradient-soft: linear-gradient(var(--s-soft), var(--s-soft)); --grad-text: linear-gradient(var(--s-ink), var(--s-ink));
+  --glow: 0 0 0 3px var(--s-ring); --glow-sm: none; --shadow-card: var(--s-sh); --shadow-hover: var(--s-sh2); --focus-ring: 0 0 0 3px var(--s-ring);
+  --on-accent: var(--s-on); --btn-bg: linear-gradient(var(--s-solid), var(--s-solid)); --btn-fg: #fff;
+  --zebra: var(--s-pp2); --warn-bg: var(--s-wrs); --warn-bd: var(--s-wr);
+  --sky-1: transparent; --sky-2: transparent; --sky-3: transparent; --sky-4: transparent;
+  --c-day: var(--s-mb); --c-night: var(--s-md); --c-all: var(--s-acc); --c-lbx: var(--s-err);
+  --serif: var(--s-fh); --sans: var(--s-f); --r-card: var(--s-r); --r-btn: var(--s-r2); --blur: none;
+}
+html.suite.paper.aurora:not([data-s=aurora]) { background: var(--s-bgx) no-repeat, var(--s-bg) !important; }
+html.suite.paper.aurora:not([data-s=aurora]) body::before, html.suite.paper.aurora:not([data-s=aurora]) body::after,
+html.suite.paper.aurora:not([data-s=aurora]) .kpi::after { display: none !important; }
+html.suite.paper.aurora:not([data-s=aurora]) h1 { filter: none; font-weight: 700 !important; letter-spacing: -.01em !important; }
+html.suite.paper.aurora:not([data-s=aurora]) .kpi { border-radius: var(--r-card); box-shadow: none !important; }
+html.suite.paper.aurora:not([data-s=aurora]) .kpi::before { box-shadow: none; }
+html.suite.paper.aurora:not([data-s=aurora]) .kpi-v { text-shadow: none !important; }
+html.suite.paper.aurora:not([data-s=aurora]) .nvg a, html.suite.paper.aurora:not([data-s=aurora]) .whats-new-btn,
+html.suite.paper.aurora:not([data-s=aurora]) .theme-toggle, html.suite.paper.aurora:not([data-s=aurora]) .ny-chip,
+html.suite.paper.aurora:not([data-s=aurora]) .rs-seg, html.suite.paper.aurora:not([data-s=aurora]) .rs-seg button { border-radius: var(--r-btn) !important; }
+html.suite.paper.aurora:not([data-s=aurora]) .nvg a[aria-current="page"] { box-shadow: none !important; color: var(--s-acc) !important; }
+html.suite.paper.aurora:not([data-s=aurora]) header { box-shadow: none !important; }
+html.suite.paper.aurora:not([data-s=aurora]) .dropzone.processing { background: linear-gradient(90deg, var(--s-soft) var(--progress, 0%), var(--s-pp) var(--progress, 0%)) !important; }
+html.suite.paper.aurora:not([data-s=aurora]) ::selection { background: var(--s-soft); color: var(--s-ink); }
+/* картинки-образцы в «Настройках» → «Оформление» */
+.style-sw.strict { background: linear-gradient(#1D5FD0, #1D5FD0) 14px 16px / 40% 8px no-repeat, linear-gradient(#c5cedb, #c5cedb) 14px 34px / 70% 4px no-repeat, linear-gradient(#c5cedb, #c5cedb) 14px 46px / 55% 4px no-repeat, #fff; border: 1px solid #d8dfea; }
+.style-sw.sea { background: linear-gradient(#13676e, #13676e) 0 100% / 100% 34% no-repeat, radial-gradient(circle at 78% 46%, #e2c58f 0 12px, transparent 13px), linear-gradient(#cfe9ef, #eef8f6); }
+/* тексты и кнопки «Авроры»: чуть темнее, чтобы легко читались (бледные были и раньше) */
+html.suite.paper.aurora[data-s=aurora] { --btn-bg: var(--s-btn); }
+html.suite.paper.aurora[data-s=aurora][data-theme=light] { --warning: #8f5300; --success: #0a7558; --teal: #0a7558; --error: #c01f46; --c-lbx: #be185d; }
+/* телефон: ряд вкладок переносится на вторую строку, страница не шире экрана */
+@media (max-width: 720px) { html.suite .nvg { flex-wrap: wrap; justify-content: center; gap: 6px; } html.suite header { height: auto !important; min-height: 0; padding: 10px 12px !important; } }
+/* телефон: «Справка» и «Что нового» не закрывают верхнюю строку */
+@media (max-width: 720px) { html.suite .whats-new-panel { max-height: calc(100vh - var(--suite-h, 60px) - 8px) !important; } }
