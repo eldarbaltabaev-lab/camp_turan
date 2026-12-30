@@ -386,10 +386,11 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: var(--focus
 .settings-actions { display: flex; gap: 16px; margin-top: 32px; flex-wrap: wrap; }
 #savedMsg { font-size: 14px; font-weight: 700; color: var(--success); text-shadow: 0 0 10px var(--success); }
 
-/* --- КНОПКИ ПЕЧАТИ И ЭКСПОРТА --- */
-.print-buttons { position: fixed; right: 28px; bottom: 28px; z-index: 100; display: flex; flex-direction: column; gap: 12px; }
+/* --- КНОПКИ ПЕЧАТИ И ЭКСПОРТА: столбик в правом нижнем углу, всегда на виду. Ниже верхней строки (90) и окон (200 и выше) --- */
+.print-buttons { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: flex; flex-direction: column; gap: 12px; width: 244px; }
 .print-btn {
-  font-size: 14px; font-weight: 700; color: #fff; padding: 14px 24px; border: none; border-radius: 999px;
+  display: flex; align-items: center; gap: 12px; min-height: 58px; text-align: left;
+  font-size: 17px; font-weight: 700; color: #fff; padding: 12px 22px; border: none; border-radius: 999px;
   cursor: pointer; transition: all .3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 8px 24px rgba(0,0,0,0.3);
 }
 .print-btn:hover { transform: translateY(-4px) scale(1.05); }
@@ -405,6 +406,10 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: var(--focus
 .print-btn-end { background: linear-gradient(135deg, #64748b, #334155); box-shadow: 0 8px 24px rgba(100, 116, 139, 0.45); }
 .print-btn-end:hover { box-shadow: 0 12px 30px rgba(100, 116, 139, 0.8); }
 .print-btn[hidden] { display: none; }
+.print-btn .ic { width: 24px; height: 24px; flex: none; }
+/* справа остаётся место под кнопки, и они не закрывают числа. На широком экране место есть и так, страница стоит по центру */
+@media (min-width: 1000px) { .print-buttons ~ .container { margin-right: max(268px, calc((100% - 1200px) / 2)); } }
+@media (max-width: 999px) { #results { padding-bottom: 190px; } }   /* на узком экране последние карточки можно прокрутить выше кнопок */
 
 /* --- ЧТО НОВОГО И СПРАВКА --- */
 .whats-new-btn {
@@ -463,6 +468,11 @@ html[data-theme="light"] .help-panel { background: #ffffff !important; }
   h1 { font-size: 24px; }
   .summary-grid, .file-grid { grid-template-columns: 1fr; }
   .print-buttons { right: 16px; bottom: 16px; }
+}
+/* телефон: две колонки во всю ширину снизу */
+@media (max-width: 600px) {
+  .print-buttons { left: 12px; right: 12px; bottom: 12px; width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .print-btn { min-height: 54px; padding: 8px 14px; gap: 9px; font-size: 15px; }
 }
 
 @media (max-width: 600px) {

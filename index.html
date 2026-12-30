@@ -7,12 +7,12 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="/common/suite.js"></script>
-  <link rel="stylesheet" href="styles.css?v=10" />
-  <link rel="stylesheet" href="winter.css?v=10" />
-  <link rel="stylesheet" href="paper.css?v=10" />
-  <link rel="stylesheet" href="aurora.css?v=10" />
-  <link rel="stylesheet" href="suite.css?v=10" />
-  <script src="icons.js?v=10"></script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="winter.css?v=11" />
+  <link rel="stylesheet" href="paper.css?v=11" />
+  <link rel="stylesheet" href="aurora.css?v=11" />
+  <link rel="stylesheet" href="suite.css?v=11" />
+  <script src="icons.js?v=11"></script>
   <script>
     (function() {
       // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
@@ -58,6 +58,13 @@
       </nav>
     </div>
   </header>
+  <!-- плавают в правом нижнем углу; стоят вне <main>, чтобы не сдвигаться вместе с его появлением -->
+  <div class="print-buttons">
+    <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)"><i data-icon="download"></i>Экспорт в Excel</button>
+    <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы"><i data-icon="sun"></i>Печать: день</button>
+    <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы"><i data-icon="moon"></i>Печать: ночь</button>
+    <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden><i data-icon="x"></i>Завершить сеанс</button>
+  </div>
   <main class="container">
     <h1>Подсчёт заявок на питание</h1>
     <p class="muted">
@@ -81,26 +88,20 @@
     </div>
     <div class="actions-bar">
       <p id="status" class="muted"></p>
-      <div class="print-buttons">
-      <button id="exportBtn" class="print-btn print-btn-export" title="Выгрузить всех сотрудников в Excel (локации и адресаторы, День и Ночь)"><i data-icon="download"></i>Экспорт в Excel</button>
-      <button id="printDay" class="print-btn print-btn-day" title="Напечатать только дневные листы"><i data-icon="sun"></i>Печать: день</button>
-      <button id="printNight" class="print-btn print-btn-night" title="Напечатать только ночные листы"><i data-icon="moon"></i>Печать: ночь</button>
-      <button id="endSession" class="print-btn print-btn-end" title="Удалить загруженные файлы из браузера" hidden><i data-icon="x"></i>Завершить сеанс</button>
-      </div>
     </div>
 
     <section id="summary" class="summary hidden"></section>
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.4 · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.5 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=10"></script>
-  <script src="big-store.js?v=10"></script>
+  <script src="settings.js?v=11"></script>
+  <script src="big-store.js?v=11"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=10"></script>
-    <script type="module" src="export.js?v=10"></script>
+    <script src="print.js?v=11"></script>
+    <script type="module" src="export.js?v=11"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -109,9 +110,9 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=10"></script>
-<script type="module" src="roster-sync.js?v=10"></script>
-  <script src="winter.js?v=10"></script>
+  <script type="module" src="script.js?v=11"></script>
+<script type="module" src="roster-sync.js?v=11"></script>
+  <script src="winter.js?v=11"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
@@ -119,8 +120,16 @@
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v3.4 · Один стиль на всех сайтах</span>
+        <span class="wn-version-tag">v3.5 · Кнопки снова на виду</span>
         <span class="wn-pill">новое</span>
+      </div>
+      <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="printer"></i><div><b>Кнопки в правом нижнем углу</b><span class="d">Экспорт, печать и «Завершить сеанс» снова плавают поверх страницы: листать наверх не нужно. Они стали крупнее, у каждой свой цвет.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="layers"></i><div><b>Числа не закрыты</b><span class="d">На компьютере под кнопки оставлено место справа от таблицы.</span></div></li>
+      </ul>
+      <div class="wn-version">
+        <span class="wn-version-tag">v3.4 · Один стиль на всех сайтах</span>
+        <span class="wn-version-date">29 декабря 2026</span>
       </div>
       <ul class="wn-list">
         <li style="--i:0"><i class="wn-ic" data-icon="layers"></i><div><b>Общая строка сверху</b><span class="d">Переход на «Главную», «Генерацию Меню» и «Проверку отчётов по питанию» в этой же вкладке браузера.</span></div></li>
@@ -266,12 +275,12 @@
   </section>
   <section class="hp-sec" id="hp4">
     <h3><span class="hp-n">4</span>Печать</h3>
-    <p>Над «Общим итогом» две кнопки: <b>Печать: день</b> и <b>Печать: ночь</b>. Каждая печатает только свои листы, с шапкой файла и листа на каждой странице.</p>
+    <p>В правом нижнем углу две кнопки: <b>Печать: день</b> и <b>Печать: ночь</b>. Каждая печатает только свои листы, с шапкой файла и листа на каждой странице.</p>
     <div class="hp-note warn"><span class="hp-lbl">Какие файлы не попадут в печать</span><p>Лист пропускается, если в столбце <b>C</b> (начиная с 10-й строки) нет ни одной фамилии: только цифры или пусто. Перед печатью появится окно со списком таких файлов. Проверьте их обязательно. Если в файле есть сотрудники, а сайт их не видит, значит, столбец с именами сдвинут. Он должен быть именно в столбце C (третьем).</p></div>
   </section>
   <section class="hp-sec" id="hp5">
     <h3><span class="hp-n">5</span>Экспорт в Excel</h3>
-    <p>Кнопка <b>Экспорт в Excel</b> собирает всех сотрудников из всех файлов, группирует их по локациям и адресаторам (отдельно День и Ночь) и выгружает в готовый файл для отчётности.</p>
+    <p>Кнопка <b>Экспорт в Excel</b> в правом нижнем углу собирает всех сотрудников из всех файлов, группирует их по локациям и адресаторам (отдельно День и Ночь) и выгружает в готовый файл для отчётности.</p>
   </section>
   <section class="hp-sec" id="hp6">
     <h3><span class="hp-n">6</span>Настройки</h3>
