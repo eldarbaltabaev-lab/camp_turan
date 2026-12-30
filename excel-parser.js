@@ -44,8 +44,12 @@ export function parseWorkbook(wb) {
     const rawLocation = findRawLocation(rows);
     const employees = findEmployees(rows);
     const addressor = readAddressor(ws);
+    // для подсказок (checks.js): номер строки в Excel и даты из шапки заявки
+    const top = ws && ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0;
+    employees.forEach((e) => { e.row += top; });
+    const dates = window.ChecksCore ? rows.slice(0, 12).flatMap((r) => r.slice(0, 25).flatMap((c) => window.ChecksCore.datesIn(c))) : [];
 
-    sheets.push({ name: sheetName, isNight, rawLocation, employees, addressor });
+    sheets.push({ name: sheetName, isNight, rawLocation, employees, addressor, dates });
   }
 
   return { sheets };
@@ -198,9 +202,10 @@ function findEmployees(rows) {
       .map((v) => String(v ?? ''))
       .join(' ');
 
-    // company — как написано в файле (может быть пустым); isTab — вместо имени стоит табельный номер
-    employees.push({ name: finalName, rowText, company: String(row[companyCol] ?? '').trim(), isTab: isTabNumber });
+    // company — как написано в файле (может быть пустым); isTab — вместо имени стоит табельный номер;
+    // who — что стоит в столбце имени, row — строка: нужны подсказкам о повторах
+    employees.push({ name: finalName, rowText, company: String(row[companyCol] ?? '').trim(), isTab: isTabNumber, who: nameCell, row: r + 1 });
   }
 
   return employees;
-}
+}

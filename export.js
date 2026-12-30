@@ -1,4 +1,4 @@
-import { parseWorkbook } from './excel-parser.js?v=11';
+import { parseWorkbook } from './excel-parser.js?v=12';
 
 // Имя выводится как в исходном файле, без перестановки
 function cleanName(name) {

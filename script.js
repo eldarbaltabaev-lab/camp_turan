@@ -1,5 +1,6 @@
-import { parseWorkbook } from './excel-parser.js?v=11';
-import { countWorkbook, sumResults, getCategories } from './counter.js?v=11';
+import { parseWorkbook } from './excel-parser.js?v=12';
+import { countWorkbook, sumResults, getCategories } from './counter.js?v=12';
+import { resolveLocation, isLunchbox } from './classifier.js?v=12';
 
 
 
@@ -83,7 +84,7 @@ dropzone.addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', (e) => {
   const files = [...(e.target.files ?? [])];
-  if (files.length) handleFiles(files);
+  if (files.length) takeFiles(files);
   fileInput.value = '';
 });
 
@@ -104,8 +105,41 @@ fileInput.addEventListener('change', (e) => {
 dropzone.addEventListener('drop', (e) => {
   const files = [...(e.dataTransfer?.files ?? [])]
     .filter((f) => /\.xlsx?$/i.test(f.name));
-  if (files.length) handleFiles(files);
+  if (files.length) takeFiles(files);
 });
+
+// Файлы уже загружены: новые добавляются к ним. Вопросы (окна — checks.js) только в двух случаях:
+// закинули тот же файл — заменить ли; прежние лежат больше полусуток — не начать ли новый день. Закрыли окно — ничего не меняется
+let asking = false;
+const equal = (a, b) => { if (a.byteLength !== b.byteLength) return false; const x = new Uint8Array(a), y = new Uint8Array(b); return x.every((v, i) => v === y[i]); };
+async function takeFiles(files) {
+  let old = window.importedFiles || [];
+  if (processing || asking) return;
+  if (!old.length) return handleFiles(files);
+  asking = true;
+  try {
+    if (window.Checks && Date.now() - window.importedTs > 12 * 36e5) {
+      const day = await window.Checks.askDay(old.length, files.length, window.importedTs);
+      if (!day) return;
+      if (day === 'new') old = [];
+    }
+    // тот же файл: совпало имя или содержимое (скачанный второй раз «Заявка (1).xlsx»)
+    const same = [];
+    for (const f of old.length ? files : []) {
+      const buf = await f.arrayBuffer(), was = old.find((o) => o.name === f.name) || old.find((o) => equal(o.buffer, buf));
+      if (was) same.push({ f, was, old: was.name, now: f.name, equal: equal(was.buffer, buf) });
+    }
+    if (same.length) {
+      const answer = window.Checks ? await window.Checks.askReplace(same, files.length - same.length) : 'yes';
+      if (!answer) return;
+      if (answer === 'yes') old = old.filter((o) => !same.some((x) => x.was === o));
+      else files = files.filter((f) => !same.some((x) => x.f === f));
+    }
+  } finally { asking = false; }
+  if (!files.length) return;
+  const names = new Set(files.map((f) => f.name)), added = old.length ? files.length : 0;
+  return handleFiles([...old.map((f) => new File([f.buffer], f.name)), ...files], 0, old.length ? lastErrors.filter((e) => !names.has(e.fileName)) : [], added);
+}
 
 /* ---------- Обработка ---------- */
 window.importedFiles = [];
@@ -137,7 +171,7 @@ async function restoreSession() {
 }
 
 async function endSession() {
-  if (!confirm('Завершить сеанс? Загруженные файлы, список для вкладки «Для WFM» и отчёты турникета будут удалены из браузера.\nСправочник имён и список активных сотрудников останутся.')) return;
+  if (!confirm('Завершить сеанс? Загруженные файлы, список для вкладки «Для WFM» и отчёты турникета будут удалены из браузера.\nСправочник имён, список активных сотрудников и список тех, кто присылает заявки, останутся.')) return;
   if (window.BigStore) {
     await window.BigStore.del(SESSION_KEY);
     await window.BigStore.del('roster-snapshot-v1');
@@ -160,7 +194,8 @@ async function endSession() {
 if (endBtn) endBtn.addEventListener('click', endSession);
 
 // restoreTs — время из сохранённого сеанса (файлы восстанавливаются после перехода/обновления страницы)
-async function handleFiles(files, restoreTs) {
+// oldErrors — ошибки прежних файлов, added — сколько новых: когда их добавляют к загруженным
+async function handleFiles(files, restoreTs, oldErrors = [], added = 0) {
   if (processing) return;
   processing = true;
 
@@ -186,7 +221,8 @@ async function handleFiles(files, restoreTs) {
   showProgress(0, total);
 
   const results = [];
-  const errors = [];
+  const errors = [...oldErrors];
+  const people = [], senders = [], dates = [];   // для подсказок «Повторы» и «Не прислали» (checks.js)
 
  for (let i = 0; i < files.length; i++) {
   const file = files[i];
@@ -205,6 +241,12 @@ async function handleFiles(files, restoreTs) {
     
     const counted = countWorkbook(sheets);
     results.push({ fileName: file.name, sheets: sheets.length, ...counted });
+    for (const s of sheets) {
+      const loc = resolveLocation(s.rawLocation).key;
+      for (const e of s.employees) people.push({ file: file.name, sheet: s.name, night: s.isNight, row: e.row, loc, name: e.who, tab: e.isTab ? e.name : '', company: e.company, lbx: isLunchbox(e.rowText) });
+      if (s.employees.length || s.addressor) senders.push({ a: (s.addressor || '').trim(), l: s.rawLocation ? [String(s.rawLocation).trim()] : [] });
+      dates.push(...new Set(s.dates));
+    }
   } catch (err) {
     console.error('Ошибка при обработке', file.name, err);
     errors.push({ fileName: file.name, message: err.message });
@@ -214,12 +256,15 @@ async function handleFiles(files, restoreTs) {
   await new Promise((r) => setTimeout(r, 0));
 }
   hideProgress();
-  statusEl.textContent = `Готово: ${results.length} из ${total} обработано${
-    errors.length ? `, ошибок: ${errors.length}` : ''
+  statusEl.textContent = `Готово: ${results.length} из ${total + oldErrors.length} обработано${
+    added ? `, новых: ${added}` : ''}${errors.length ? `, ошибок: ${errors.length}` : ''
   }`;
 
+  if (window.Checks && results.length) await window.Checks.run({ people, senders, dates, ts: window.importedTs });
   if (results.length) {
-    renderSummary(sumResults(results), results.length, results, errors);
+    const sum = sumResults(results);
+    renderSummary(sum, results.length, results, errors);
+    markDay(sum, results.length, errors.length);
   }
 
   renderResults(results, errors);
@@ -228,6 +273,14 @@ async function handleFiles(files, restoreTs) {
   processing = false;
   // эффект стиля после удачного подсчёта (штамп, чайки или звёзды) приходит из /common/fx.js; без него ничего не происходит
   if (!restoreTs && results.length && !errors.length && window.SUITE && SUITE.cheer) SUITE.cheer('Посчитано');
+}
+
+/* ---------- Отметка для «Главной»: когда и сколько посчитано. Только числа, без имён. Ключ suite-day-count, читает её day.js «Главной» ---------- */
+function markDay(sum, files, errors) {
+  const people = (c) => Object.entries(c).reduce((a, [k, v]) => (k === 'LBX' ? a : a + (v || 0)), 0);
+  const lbx = (sum.day.counts.LBX || 0) + (sum.night.counts.LBX || 0);
+  const mark = { ts: window.importedTs, files, errors, day: people(sum.day.counts), night: people(sum.night.counts), lbx, ...(window.Checks ? window.Checks.brief() : {}) };
+  try { localStorage.setItem('suite-day-count', JSON.stringify(mark)); } catch (e) { /* память браузера закрыта: «Главная» просто не покажет отметку */ }
 }
 
 /* ---------- Прогресс ---------- */
@@ -264,7 +317,9 @@ function renderSummary(sum, fileCount, results, errors = []) {
   const h = document.createElement('h2');
   h.textContent = `Общий итог по ${fileCount} ${fileCount % 10 === 1 && fileCount % 100 !== 11 ? 'файлу' : 'файлам'}`;
   summaryEl.append(h);
-  summaryEl.append(renderKpis(sum, fileCount, results, errors));
+  const kpis = renderKpis(sum, fileCount, results, errors);
+  summaryEl.append(kpis);
+  if (window.Checks) window.Checks.mount(kpis.querySelector('.facts'), Number(kpis.dataset.addrs));   // «Адресаторов», «Не прислали», «Повторы»
 
   const grid = document.createElement('div');
   grid.className = 'summary-grid';
@@ -304,6 +359,7 @@ function renderKpis(sum, fileCount, results, errors) {
   const fact = (icon, html, cls = '') => `<span class="fact ${cls}">${window.Icon ? Icon(icon) : ''}<span>${html}</span></span>`;
   const box = document.createElement('div');
   box.className = 'summary-kpis';
+  box.dataset.addrs = addrs.size;
   box.innerHTML = `<div class="kpi-row">
       ${card('День', day, `${plural(day, 'человек', 'человека', 'человек')} · ${locCount(sum.day.counts)} ${plural(locCount(sum.day.counts), 'локация', 'локации', 'локаций')}`, 'kpi-day')}
       ${card('Ночь', night, `${plural(night, 'человек', 'человека', 'человек')} · ${locCount(sum.night.counts)} ${plural(locCount(sum.night.counts), 'локация', 'локации', 'локаций')}`, 'kpi-night')}
@@ -312,7 +368,7 @@ function renderKpis(sum, fileCount, results, errors) {
     </div>
     <div class="facts">
       ${fact('file', `Файлов: <b>${nf(fileCount)}</b>, листов: <b>${nf(sheets)}</b>`)}
-      ${fact('users', `Адресаторов: <b>${nf(addrs.size)}</b>`)}
+      ${window.Checks ? '' : fact('users', `Адресаторов: <b>${nf(addrs.size)}</b>`)}
       ${top ? fact('target', `Больше всего: <b>${top.k}</b> — ${nf(top.v)} (${pct(top.v, all)}%)`) : ''}
       ${fact(unknown ? 'alert' : 'check', `Без локации: <b>${nf(unknown)}</b>`, unknown ? 'warn' : 'ok')}
       ${fact(errors.length ? 'alert' : 'check', `Ошибок в файлах: <b>${nf(errors.length)}</b>`, errors.length ? 'warn' : 'ok')}
