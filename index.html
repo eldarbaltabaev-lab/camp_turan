@@ -7,12 +7,12 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="/common/suite.js"></script>
-  <link rel="stylesheet" href="styles.css?v=11" />
-  <link rel="stylesheet" href="winter.css?v=11" />
-  <link rel="stylesheet" href="paper.css?v=11" />
-  <link rel="stylesheet" href="aurora.css?v=11" />
-  <link rel="stylesheet" href="suite.css?v=11" />
-  <script src="icons.js?v=11"></script>
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="winter.css?v=12" />
+  <link rel="stylesheet" href="paper.css?v=12" />
+  <link rel="stylesheet" href="aurora.css?v=12" />
+  <link rel="stylesheet" href="suite.css?v=12" />
+  <script src="icons.js?v=12"></script>
   <script>
     (function() {
       // один раз после перехода на «Бумагу» включаем светлую тему; дальше — как выбрал пользователь
@@ -94,14 +94,16 @@
     <section id="filterPanel" class="filter-panel hidden"></section>
     <section id="results"></section>
 
-    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.5 · файлы обрабатываются в вашем браузере</footer>
+    <footer class="foot"><b>Подсчёт сотрудников</b> · v3.6 · файлы обрабатываются в вашем браузере</footer>
 
   </main>
-  <script src="settings.js?v=11"></script>
-  <script src="big-store.js?v=11"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="print.js?v=11"></script>
-    <script type="module" src="export.js?v=11"></script>
+  <script src="settings.js?v=12"></script>
+  <script src="big-store.js?v=12"></script>
+  <script src="checks-core.js?v=12"></script>
+  <script src="lib/xlsx-0.20.3.full.min.js"></script>
+    <script src="print.js?v=12"></script>
+    <script src="checks.js?v=12"></script>
+    <script type="module" src="export.js?v=12"></script>
     <script>
       document.getElementById('printDay').addEventListener('click', () => {
         printSheets(window.importedFiles || [], 'day');
@@ -110,9 +112,9 @@
         printSheets(window.importedFiles || [], 'night');
       });
     </script>
-  <script type="module" src="script.js?v=11"></script>
-<script type="module" src="roster-sync.js?v=11"></script>
-  <script src="winter.js?v=11"></script>
+  <script type="module" src="script.js?v=12"></script>
+<script type="module" src="roster-sync.js?v=12"></script>
+  <script src="winter.js?v=12"></script>
   <div id="whatsNewPanel" class="whats-new-panel hidden" role="dialog" aria-labelledby="wnTitle">
     <div class="whats-new-header">
       <span class="whats-new-title" id="wnTitle"><i data-icon="news"></i>Что нового</span>
@@ -120,8 +122,17 @@
     </div>
     <div class="whats-new-body">
       <div class="wn-version">
-        <span class="wn-version-tag">v3.5 · Кнопки снова на виду</span>
+        <span class="wn-version-tag">v3.6 · Повторы и «Не прислали»</span>
         <span class="wn-pill">новое</span>
+      </div>
+      <ul class="wn-list">
+        <li style="--i:0"><i class="wn-ic" data-icon="copy"></i><div><b>Повторы</b><span class="d">Если человек записан дважды, под итогом появится красная отметка «Повторы». Нажмите: там имя, файл и строка. Итог сайт не меняет.</span></div></li>
+        <li style="--i:1"><i class="wn-ic" data-icon="users"></i><div><b>Не прислали</b><span class="d">Сайт запоминает, от кого приходят заявки, и через три дня начнёт подсказывать, чьей не хватает.</span></div></li>
+        <li style="--i:2"><i class="wn-ic" data-icon="folder"></i><div><b>Файлы добавляются</b><span class="d">Раньше новые файлы молча стирали загруженные. Теперь они добавляются к ним, а если такой файл уже есть, сайт спросит, заменить ли его.</span></div></li>
+      </ul>
+      <div class="wn-version">
+        <span class="wn-version-tag">v3.5 · Кнопки снова на виду</span>
+        <span class="wn-version-date">30 декабря 2026</span>
       </div>
       <ul class="wn-list">
         <li style="--i:0"><i class="wn-ic" data-icon="printer"></i><div><b>Кнопки в правом нижнем углу</b><span class="d">Экспорт, печать и «Завершить сеанс» снова плавают поверх страницы: листать наверх не нужно. Они стали крупнее, у каждой свой цвет.</span></div></li>
@@ -258,6 +269,7 @@
     <h3><span class="hp-n">1</span>Импорт файлов</h3>
     <p>Перетащите Excel-файлы (<code>.xlsx</code> или <code>.xls</code>) в зону загрузки или нажмите на неё и выберите файлы. Можно сразу много. Пока идёт обработка, блок заполняется голубым льдом, а внутри показан процент.</p>
     <p>Если появится сообщение об ошибке, проверьте, не повреждён ли файл.</p>
+    <p>Пришла ещё одна заявка? Перетащите её туда же, она <b>добавится</b> к загруженным. Если такой файл уже есть, сайт спросит, <b>заменить</b> ли его. Если на сайте лежат вчерашние файлы, он предложит <b>начать заново</b>.</p>
   </section>
   <section class="hp-sec" id="hp2">
     <h3><span class="hp-n">2</span>Проверка карточек</h3>
@@ -266,6 +278,11 @@
       <li>Локация определилась верно (например, «АБК», «Лаборатория»). Если стоит «—», программа не нашла название объекта в файле.</li>
       <li>Адресатор считался правильно.</li>
       <li>В таблицах «День» и «Ночь» есть цифры, если они там должны быть.</li>
+    </ul>
+    <p>Под карточками итога сайт сам показывает две подсказки. Если всё в порядке, их нет.</p>
+    <ul>
+      <li><b>Повторы.</b> Один человек записан дважды: в двух файлах, два раза в одном или сразу в день и в ночь. Нажмите на отметку, чтобы увидеть имя, файл и строку. Сайт ничего не убирает: исправьте файл и загрузите его снова. Там же «Проверьте сами»: похожие имена, где это могут быть разные люди.</li>
+      <li><b>Не прислали.</b> Нет заявки от того, кто за последние пять загрузок присылал её хотя бы три раза. Первые три дня сайт только запоминает. Если человек больше не присылает заявки, нажмите «Не ждать». Весь список открывается по надписи «Адресаторов».</li>
     </ul>
   </section>
   <section class="hp-sec" id="hp3">

@@ -1,0 +1,43 @@
+name: Автотесты
+
+# Проверки на вымышленных данных: после каждой правки, перед слиянием и по кнопке Run workflow.
+# Общие файлы сайтов (верхняя строка, стили) и помощник tests/lib.js лежат в репозитории «Главной», поэтому он скачивается рядом.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [checks, buttons]
+    defaults:
+      run:
+        working-directory: camp_turan
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: camp_turan
+      - name: «Главная» рядом (та же ветка, если она есть, иначе main)
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          U=https://github.com/${{ github.repository_owner }}/eldarbaltabaev-lab.github.io
+          git clone -q --depth 1 --branch "$BRANCH" $U 2>/dev/null || git clone -q --depth 1 $U
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/checks.test.js && node tests/turnstile.test.js
+      - name: Браузер
+        working-directory: .
+        run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.suite }}.e2e.js

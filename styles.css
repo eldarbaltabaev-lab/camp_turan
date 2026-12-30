@@ -411,6 +411,21 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: var(--focus
 @media (min-width: 1000px) { .print-buttons ~ .container { margin-right: max(268px, calc((100% - 1200px) / 2)); } }
 @media (max-width: 999px) { #results { padding-bottom: 190px; } }   /* на узком экране последние карточки можно прокрутить выше кнопок */
 
+/* --- ПОДСКАЗКИ «ПОВТОРЫ» И «НЕ ПРИСЛАЛИ» (checks.js): отметки в строке под итогом и окна --- */
+.fact-btn { margin: -6px 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.fact-btn > span { text-decoration: underline dotted; text-underline-offset: 4px; }
+.fact-btn:hover > span { text-decoration-style: solid; }
+.ck-card { width: min(620px, 100%) !important; }
+.ck-h { margin: 16px 0 4px; font-size: 14px; font-weight: 700; color: var(--text); }
+.ck-h span { margin-left: 4px; font-weight: 500; color: var(--muted); }
+.pd-list li.ck-li { display: block; font-size: 14px; line-height: 1.45; }
+.pd-list li.ck-row { display: flex; }
+.ck-li small { color: var(--muted); font-size: 12.5px; }
+.ck-why { display: block; }
+.ck-at { display: flex; gap: 8px; align-items: baseline; margin-top: 5px; font-size: 13px; overflow-wrap: anywhere; }
+.ck-at .pd-chip { flex: none; }
+.pd-btn.ck-sm { flex: none; padding: 7px 14px; }
+
 /* --- ЧТО НОВОГО И СПРАВКА --- */
 .whats-new-btn {
   font-size: 14px; font-weight: 600; padding: 10px 18px; margin-left: 8px;
