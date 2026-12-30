@@ -110,15 +110,14 @@ html.paper.aurora .dropzone.processing { background: linear-gradient(90deg, rgba
 /* ---------- кнопки ---------- */
 html.paper.aurora .print-btn, html.paper.aurora .rs-btn, html.paper.aurora .btn, html.paper.aurora .rs-mini, html.paper.aurora .kw-btn, html.paper.aurora .wn-ok {
   border-radius: var(--r-btn) !important; transition: transform .15s, box-shadow .2s, border-color .2s, background .2s !important; }
-html.paper.aurora .print-btn, html.paper.aurora .btn-secondary, html.paper.aurora .rs-btn:not(.rs-primary), html.paper.aurora .rs-mini {
+html.paper.aurora .btn-secondary, html.paper.aurora .rs-btn:not(.rs-primary), html.paper.aurora .rs-mini {
   background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
-html.paper.aurora .print-btn:hover, html.paper.aurora .btn-secondary:hover, html.paper.aurora .rs-btn:not(.rs-primary):hover:not(:disabled), html.paper.aurora .rs-mini:hover {
+html.paper.aurora .btn-secondary:hover, html.paper.aurora .rs-btn:not(.rs-primary):hover:not(:disabled), html.paper.aurora .rs-mini:hover {
   border-color: var(--accent) !important; box-shadow: var(--glow-sm) !important; transform: translateY(-1px) !important; }
-html.paper.aurora .print-btn-export, html.paper.aurora .btn-primary, html.paper.aurora .rs-btn.rs-primary, html.paper.aurora .wn-ok {
+html.paper.aurora .btn-primary, html.paper.aurora .rs-btn.rs-primary, html.paper.aurora .wn-ok {
   background: var(--btn-bg) !important; color: #fff !important; border: 0 !important; box-shadow: var(--glow-sm) !important; }
-html.paper.aurora .print-btn-export:hover, html.paper.aurora .btn-primary:hover, html.paper.aurora .rs-btn.rs-primary:hover:not(:disabled), html.paper.aurora .wn-ok:hover {
+html.paper.aurora .btn-primary:hover, html.paper.aurora .rs-btn.rs-primary:hover:not(:disabled), html.paper.aurora .wn-ok:hover {
   opacity: 1 !important; filter: brightness(1.08); box-shadow: var(--glow) !important; transform: translateY(-1px) !important; }
-html.paper.aurora .print-btn-end:hover { border-color: var(--error) !important; color: var(--error) !important; box-shadow: 0 8px 24px -10px var(--error) !important; }
 html.paper.aurora .rs-seg { border-radius: 999px !important; background: var(--card) !important; border: 1px solid var(--border) !important; }
 html.paper.aurora .rs-seg button { border-radius: 999px !important; }
 html.paper.aurora .rs-seg button.on { background: var(--btn-bg) !important; color: #fff !important; box-shadow: var(--glow-sm) !important; }
